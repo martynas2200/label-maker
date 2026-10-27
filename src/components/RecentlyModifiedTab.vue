@@ -49,6 +49,11 @@
 					<tr
 						v-for="item in items"
 						:key="item.item_code"
+						:class="{
+							'recently-modified-row--live': animatedItemCodes.includes(
+								item.item_code
+							),
+						}"
 						class="hover:bg-gray-50 transition"
 					>
 						<td class="px-4 py-3" @click="$emit('open-details', item)">
@@ -109,6 +114,10 @@ export default {
 		items: Array,
 		showStockQty: Boolean,
 		loading: Boolean,
+		animatedItemCodes: {
+			type: Array,
+			default: () => [],
+		},
 	},
 	emits: ["refresh", "add", "open-weigh", "open-details"],
 };

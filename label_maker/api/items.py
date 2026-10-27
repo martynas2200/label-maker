@@ -120,7 +120,7 @@ def push_item_audio(
 		)
 		audio = _synthesize_google_audio(text, language)
 		frappe.publish_realtime(
-			event="label_maker_item_audio",
+			event="label_maker:item_audio",
 			message={"request_id": request_id, "audioContent": audio["audioContent"]},
 			user=user,
 		)

@@ -75,6 +75,7 @@
 									v-if="tab.key === 'modified'"
 									:items="recentlyModified"
 									:show-stock-qty="showStockQty"
+									:animated-item-codes="animatedItemCodes"
 									:loading="loadingModified"
 									@refresh="loadRecentlyModified(true)"
 									@add="addToCurrent"
@@ -125,7 +126,7 @@ import { getItemService } from "./api/items";
 import { getWebSocketService } from "./api/websocket";
 import { getLabelService } from "./api/labels";
 import { getSettingsService } from "./api/settings";
-import { connectFrappeRealtime } from "./api/frappeRealtime";
+import { connectFrappeRealtime, onItemPriceChanged } from "./api/frappeRealtime";
 import { LabelGenerator } from "./helpers/labelGenerator";
 import { toast } from "./helpers/toast";
 import AppHeader from "./components/AppHeader.vue";
@@ -196,8 +197,9 @@ export default {
 		const itemDetailsModalOpen = ref(false);
 		const itemDetailsModalItem = ref(null);
 		const showDimEffect = ref(false);
+		const animatedItemCodes = ref([]);
 		let dimTimer = null;
-		let autoRefreshTimer = null;
+		let stopItemPriceChangedListener = null;
 
 		const { barcode, barcodeInputRef, focusInput, processBarcode, isProcessing } =
 			useBarcodeScanner({
@@ -219,11 +221,14 @@ export default {
 						item,
 						...currentList.value.filter((i) => i.item_code !== item.item_code),
 					].slice(0, 50);
+					const { barcodes: _barcodes, ...historyItem } = item;
 
 					// Also add to history (remove duplicates, keep order)
 					recentlyScanned.value = [
-						item,
-						...recentlyScanned.value.filter((i) => i.item_code !== item.item_code),
+						historyItem,
+						...recentlyScanned.value.filter(
+							(i) => i.item_code !== historyItem.item_code
+						),
 					].slice(0, 50);
 					localStorage.setItem("recentlyScanned", JSON.stringify(recentlyScanned.value));
 
@@ -249,10 +254,6 @@ export default {
 				websocket.state.url !== ""
 			);
 		});
-		const isModifiedTabVisible = computed(() => {
-			return !stockTakingMode.value && currentList.value.length === 0 && state.index === 0;
-		});
-
 		function triggerDimEffect() {
 			if (dimTimer) {
 				clearTimeout(dimTimer);
@@ -278,7 +279,6 @@ export default {
 				}
 			} catch (e) {
 				console.error("Load recently modified error:", e);
-				// Only show error toast if it was a manual refresh
 				if (forced) {
 					toast({
 						title: t("failed_to_load_items"),
@@ -288,23 +288,6 @@ export default {
 				}
 			} finally {
 				loadingModified.value = false;
-			}
-		}
-
-		function startAutoRefresh() {
-			if (autoRefreshTimer) return; // Already running
-
-			autoRefreshTimer = setInterval(() => {
-				if (isModifiedTabVisible.value) {
-					loadRecentlyModified(false); // Silent refresh (forced = false)
-				}
-			}, 60000); // Every 60 seconds (1 minute)
-		}
-
-		function stopAutoRefresh() {
-			if (autoRefreshTimer) {
-				clearInterval(autoRefreshTimer);
-				autoRefreshTimer = null;
 			}
 		}
 
@@ -348,19 +331,41 @@ export default {
 		}
 
 		function addToCurrent(item) {
-			currentList.value = [
-				item,
-				...currentList.value.filter((i) => i.item_code !== item.item_code),
-			].slice(0, 50);
+			void (async () => {
+				try {
+					const itemCode = item?.item_code;
+					if (!itemCode) {
+						throw new Error(t("item_not_found"));
+					}
 
-			// Trigger dim effect for other items
-			triggerDimEffect();
+					if (!Array.isArray(item.barcodes)) {
+						item = await itemService.getItem(itemCode);
+					}
 
-			toast({
-				title: t("item_added_to_print_list"),
-				variant: "success",
-				timeout: 2,
-			});
+					if (!item) {
+						throw new Error(t("item_not_found"));
+					}
+
+					currentList.value = [
+						item,
+						...currentList.value.filter((i) => i.item_code !== item.item_code),
+					].slice(0, 50);
+
+					triggerDimEffect();
+					toast({
+						title: t("item_added_to_print_list"),
+						variant: "success",
+						timeout: 2,
+					});
+				} catch (e) {
+					console.error("Add item error:", e);
+					toast({
+						title: t("failed_to_load_items"),
+						text: String(e?.message || e),
+						variant: "warning",
+					});
+				}
+			})();
 		}
 
 		function removeFromCurrent(itemCode) {
@@ -405,6 +410,35 @@ export default {
 
 		onMounted(async () => {
 			try {
+				stopItemPriceChangedListener = onItemPriceChanged((message) => {
+					if (!message.item_code) return;
+
+					if (message.method === "after_delete") {
+						recentlyModified.value = recentlyModified.value.filter(
+							(item) => item.item_code !== message.item_code
+						);
+						return;
+					}
+
+					const updatedItem = {
+						item_code: message.item_code,
+						item_name: message.item_name || message.item_code,
+						standard_rate: message.standard_rate || 0,
+						stock_uom: message.stock_uom || "",
+						stock_qty: message.stock_qty || 0,
+						disabled: message.disabled || false,
+					};
+					recentlyModified.value = [
+						updatedItem,
+						...recentlyModified.value.filter(
+							(item) => item.item_code !== message.item_code
+						),
+					].slice(0, 50);
+					animatedItemCodes.value = [
+						...new Set([...animatedItemCodes.value, message.item_code]),
+					];
+				});
+
 				const cfg = await settingsSvc.get();
 
 				// Connect websocket if configured
@@ -418,9 +452,6 @@ export default {
 
 				// Load recently modified items
 				await loadRecentlyModified(false);
-
-				// Start auto-refresh timer
-				startAutoRefresh();
 
 				// Focus input if no websocket
 				if (!wsConnected.value) {
@@ -453,19 +484,9 @@ export default {
 			localStorage.setItem("speakQuantity", String(value));
 		});
 
-		// Auto-focus input when toggling manual input
-
-		watch(isModifiedTabVisible, (visible) => {
-			if (visible) {
-				startAutoRefresh();
-			} else {
-				stopAutoRefresh();
-			}
-		});
-
 		// Cleanup on unmount
 		onUnmounted(() => {
-			stopAutoRefresh();
+			stopItemPriceChangedListener?.();
 			if (dimTimer) {
 				clearTimeout(dimTimer);
 			}
@@ -479,6 +500,7 @@ export default {
 			currentList,
 			recentlyScanned,
 			recentlyModified,
+			animatedItemCodes,
 			loadingModified,
 			barcode,
 			barcodeInputRef,

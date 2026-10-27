@@ -140,6 +140,14 @@ fixtures = [
 # 	}
 # }
 
+doc_events = {
+	"Item Price": {
+		"after_insert": "label_maker.events.mark_doctype_for_sync",
+		"on_update": "label_maker.events.mark_doctype_for_sync",
+		"after_delete": "label_maker.events.mark_doctype_for_sync",
+	}
+}
+
 # Scheduled Tasks
 # ---------------
 

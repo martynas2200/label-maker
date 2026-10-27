@@ -3,7 +3,8 @@ import mitt from 'mitt'
 import { getApi } from './api'
 import { toast } from '../helpers/toast'
 
-const ITEM_AUDIO_EVENT = 'label_maker_item_audio'
+const ITEM_AUDIO_EVENT = 'label_maker:item_audio'
+const ITEM_PRICE_CHANGED_EVENT = 'label_maker:item_price_changed'
 const MSGPRINT_EVENT = 'msgprint'
 
 export type ItemAudioMessage = {
@@ -11,8 +12,21 @@ export type ItemAudioMessage = {
   audioContent: string
 }
 
+export type ItemPriceChangedMessage = {
+  doctype: string
+  name: string
+  method: 'after_insert' | 'on_update' | 'after_delete'
+  item_code?: string
+  item_name?: string
+  standard_rate?: number
+  stock_uom?: string
+  stock_qty?: number
+  disabled?: boolean
+}
+
 type RealtimeEvents = {
   itemAudio: ItemAudioMessage
+  itemPriceChanged: ItemPriceChangedMessage
 }
 
 type MsgprintMessage = {
@@ -57,6 +71,11 @@ export async function connectFrappeRealtime() {
     emitter.emit('itemAudio', message)
   })
 
+  socket.on(ITEM_PRICE_CHANGED_EVENT, (message: ItemPriceChangedMessage) => {
+    if (!message?.name) return
+    emitter.emit('itemPriceChanged', message)
+  })
+
   // For future surprises ;)
   socket.on("audio", (message: string) => {
     void playAudio(message)
@@ -90,6 +109,7 @@ function showMessage(message: MsgprintMessage | string) {
     title: payload.title,
     text,
     variant: getToastVariant(payload.indicator),
+    timeout: 30,
   })
 }
 
@@ -119,6 +139,16 @@ export function onItemAudio(
 
   return () => {
     emitter.off('itemAudio', callback)
+  }
+}
+
+export function onItemPriceChanged(
+  callback: (message: ItemPriceChangedMessage) => void,
+) {
+  emitter.on('itemPriceChanged', callback)
+
+  return () => {
+    emitter.off('itemPriceChanged', callback)
   }
 }
 
