@@ -125,8 +125,8 @@
 					:disabled="!canPrint"
 					variant="solid"
 					theme="blue"
-				>
-					<i class="fa fa-print mr-1" /> {{ $t("print") }}
+					icon-left="lucide-printer"
+					>{{ $t("print") }}
 				</Button>
 			</div>
 		</template>

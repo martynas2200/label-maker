@@ -34,7 +34,11 @@
 						Weight: {{ item.weight }}</span
 					>
 					<span v-if="showStockQty">
-						<i class="fa fa-home margin-right-5"></i>{{ $t("stock") }}:
+						<span
+							class="lucide-package relative -top-px inline-block size-3.5 align-middle"
+							aria-hidden="true"
+						></span>
+						{{ $t("stock") }}:
 						{{ item.stock_qty || 0 }}
 					</span>
 					<span v-if="item.stock_uom.toLowerCase().includes('kg')">{{
@@ -97,17 +101,17 @@
 						@click="$emit('remove', item.item_code)"
 						variant="subtle"
 						theme="red"
-					>
-						<i class="fa fa-trash"></i>
-					</Button>
+						icon="lucide-trash"
+						:label="$t('delete')"
+					/>
 					<Button
 						size="sm"
 						@click="$emit('open-weigh', item)"
 						variant="subtle"
 						theme="blue"
-					>
-						<i class="fa fa-balance-scale"></i>
-					</Button>
+						icon="lucide-scale"
+						:label="$t('weight_label')"
+					/>
 				</div>
 			</div>
 		</TransitionGroup>

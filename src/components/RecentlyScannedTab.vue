@@ -2,7 +2,6 @@
 	<div>
 		<div class="flex items-center justify-between mb-4">
 			<div class="flex items-center gap-2">
-				<i class="fa fa-box text-gray-500"></i>
 				<h2 class="text-lg font-semibold text-gray-900">
 					{{ $t("recently_scanned_items") }}
 				</h2>
@@ -14,15 +13,14 @@
 				@click="$emit('clear')"
 				variant="solid"
 				theme="red"
+				icon-left="lucide-trash-2"
 			>
-				<i class="fa fa-trash mr-2"></i>{{ $t("clear_all") }}
+				{{ $t("clear_all") }}
 			</Button>
 		</div>
 
 		<div v-if="items.length === 0" class="text-center py-12">
-			<div class="text-gray-400 text-4xl mb-2">
-				<i class="fa fa-inbox"></i>
-			</div>
+			<span class="lucide-inbox size-4 mb-2" aria-hidden="true" />
 			<p class="text-gray-500">{{ $t("no_recently_scanned_items") }}</p>
 		</div>
 
@@ -80,17 +78,17 @@
 									@click="$emit('add', item)"
 									variant="solid"
 									theme="green"
-								>
-									<i class="fa fa-plus"></i>
-								</Button>
+									icon="lucide-plus"
+									:label="$t('add')"
+								/>
 								<Button
 									size="sm"
 									@click="$emit('open-weigh', item)"
 									variant="ghost"
 									theme="blue"
-								>
-									<i class="fa fa-balance-scale"></i>
-								</Button>
+									icon="lucide-scale"
+									:label="$t('weight_label')"
+								/>
 							</div>
 						</td>
 					</tr>

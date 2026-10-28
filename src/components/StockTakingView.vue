@@ -101,8 +101,8 @@
 							theme="green"
 							style="height: unset"
 							class="mb-0.5"
+							icon-left="lucide-save"
 						>
-							<i class="fa fa-check mr-2"></i>
 							{{ $t("save_check") }}
 						</Button>
 					</div>

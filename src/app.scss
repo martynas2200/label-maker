@@ -4,6 +4,22 @@
 @tailwind components;
 @tailwind utilities;
 
+@layer utilities {
+	button [class^="lucide-"],
+	button [class*=" lucide-"] {
+		color: inherit;
+	}
+}
+
+// Frappe UI dropdown inconsistency - align the content to the right
+div.dropdown-content [data-slot="item-prefix"]:not(:has(> svg)) {
+	display: none !important;
+}
+
+.dropdown-content {
+	z-index: 40;
+}
+
 .item-list {
 	.item {
 		// Base styles for individual items
@@ -42,17 +58,13 @@
 			font-size: 0.8em;
 			color: #666;
 
-			span {
+			& > span {
 				margin-right: 10px;
 			}
 		}
 
 		&:hover {
 			background-color: #f1f1f1;
-		}
-
-		*:empty:not(i) {
-			display: none;
 		}
 
 		// Inactive item styles (if needed in future)

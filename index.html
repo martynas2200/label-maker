@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width,initial-scale=1.0" />
     <title>{{ _("Labels") }}</title>
 	<link rel="icon" href="/assets/erpnext/images/erpnext-favicon.svg" />
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" crossorigin="anonymous" />
   </head>
   <body>
     <div id="app"></div>
@@ -13,6 +12,7 @@
     <div id="popovers"></div>
     {% if csrf_token %}
     <script>window.csrf_token = '{{ csrf_token }}';</script>
+  	<script>window.brand_logo = {{ brand_logo | tojson }};</script>
     <script type="module" src="/src/main.js"></script>
 	{% endif %}
   </body>

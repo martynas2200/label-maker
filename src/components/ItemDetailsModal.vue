@@ -23,7 +23,10 @@
 							v-if="item?.deposit_package_count"
 							class="bg-yellow-100 px-2 py-1 rounded ml-2"
 						>
-							<i class="fa fa-plus mr-1"></i>
+							<span
+								class="lucide-plus relative -top-px inline-block size-3.5 align-middle"
+								aria-hidden="true"
+							/>
 							{{ item.deposit_package_count }} {{ $t("deposit_packages") }}
 						</code>
 					</p>
@@ -91,9 +94,9 @@
 									variant="subtle"
 									size="sm"
 									theme="gray"
-								>
-									<i class="fa fa-edit"></i>
-								</Button>
+									icon="lucide-edit"
+									:label="$t('edit')"
+								/>
 							</div>
 							<div v-else class="flex items-center gap-2 flex-1">
 								<input
@@ -108,17 +111,17 @@
 									size="sm"
 									theme="green"
 									:loading="savingSafetyStock"
-								>
-									<i class="fa fa-check"></i>
-								</Button>
+									icon="lucide-save"
+									label="Save"
+								/>
 								<Button
 									@click="editingSafetyStock = false"
 									variant="outline"
 									size="sm"
 									theme="gray"
-								>
-									<i class="fa fa-times"></i>
-								</Button>
+									icon="lucide-x"
+									label="Cancel"
+								/>
 							</div>
 						</div>
 					</div>
@@ -155,9 +158,9 @@
 							variant="subtle"
 							:loading="loadingPrices"
 							size="sm"
+							icon-left="lucide-refresh-cw"
 						>
-							<i class="fa fa-refresh mr-1"></i>
-							{{ priceLists ? $t("refresh") : $t("load") }} {{ $t("prices") }}
+							{{ $t("refresh") }}
 						</Button>
 					</div>
 
@@ -330,8 +333,13 @@
 		</template>
 		<template #actions>
 			<div class="flex items-center justify-between gap-2">
-				<Button @click="openInErpNext" variant="solid" theme="blue">
-					<i class="fa fa-external-link mr-2"></i> {{ $t("view_in_erpnext") }}
+				<Button
+					@click="openInErpNext"
+					variant="solid"
+					theme="blue"
+					icon-left="lucide-external-link"
+				>
+					{{ $t("view_in_erpnext") }}
 				</Button>
 				<Button @click="close" variant="outline">{{ $t("close") }}</Button>
 			</div>
@@ -341,12 +349,10 @@
 
 <script>
 import { Dialog, Button } from "frappe-ui";
-import { computed, ref } from "vue";
+import { computed, ref, watch } from "vue";
 import { call } from "frappe-ui";
 import { toast } from "../helpers/toast";
 import ItemReorderSection from "./ItemReorderSection.vue";
-
-import { watch } from "vue";
 
 export default {
 	name: "ItemDetailsModal",
@@ -367,15 +373,6 @@ export default {
 		const editingSafetyStock = ref(false);
 		const safetyStockValue = ref(null);
 		const savingSafetyStock = ref(false);
-
-		watch(
-			() => props.item,
-			() => {
-				// Reset price lists when item changes
-				priceLists.value = null;
-				loadPriceLists();
-			}
-		);
 
 		function close() {
 			open.value = false;
@@ -409,6 +406,17 @@ export default {
 				loadingPrices.value = false;
 			}
 		}
+
+		watch(
+			() => [props.modelValue, props.item?.item_code],
+			([isOpen]) => {
+				if (isOpen) {
+					priceLists.value = null;
+					loadPriceLists();
+				}
+			},
+			{ immediate: true }
+		);
 
 		function formatDate(dateString) {
 			if (!dateString) return "N/A";

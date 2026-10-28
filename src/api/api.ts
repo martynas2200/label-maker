@@ -75,10 +75,6 @@ async function request(opts: RequestOptions, isMethod: boolean = false): Promise
   }
 
   const response = await fetch(finalUrl, requestInit)
-  if (!response.ok) {
-    throw new Error(`HTTP ${response.status}: ${response.statusText}`)
-  }
-
   const data = await response.json()
 
   // Check for Frappe server messages (errors)
@@ -107,6 +103,10 @@ async function request(opts: RequestOptions, isMethod: boolean = false): Promise
       // Otherwise throw a generic error with the raw message
       throw new Error('Server error: ' + data._server_messages)
     }
+  }
+
+  if (!response.ok) {
+    throw new Error(`HTTP ${response.status}: ${response.statusText}`)
   }
 
   return data?.message ?? data

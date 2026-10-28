@@ -18,5 +18,6 @@ def get_context(context):
 	frappe.db.commit()
 	context.csrf_token = csrf_token
 	context.user = frappe.session.user
+	context.brand_logo = frappe.get_single_value("Navbar Settings", "app_logo")
 
 	return context

@@ -23,8 +23,9 @@
 							variant="solid"
 							style="height: unset"
 							theme="green"
+							icon-left="lucide-plus"
 						>
-							<i class="fa fa-plus mr-2"></i>{{ $t("add_item") }}
+							{{ $t("add_item") }}
 						</Button>
 					</div>
 				</div>

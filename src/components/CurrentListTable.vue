@@ -4,7 +4,6 @@
 			<div class="p-6 border-b border-gray-200">
 				<div class="flex items-center justify-between">
 					<div class="flex items-center gap-2">
-						<i class="fa fa-check-circle text-blue-500"></i>
 						<h2 class="text-lg font-semibold text-gray-900">
 							{{ $t("items_to_print") }}
 						</h2>
@@ -16,8 +15,9 @@
 						@click="$emit('clear')"
 						variant="solid"
 						theme="red"
+						icon-left="lucide-trash"
 					>
-						<i class="fa fa-trash mr-2"></i>Clear
+						{{ $t("clear_all") }}
 					</Button>
 				</div>
 			</div>
@@ -92,17 +92,17 @@
 										@click="$emit('remove', item.item_code)"
 										variant="outline"
 										theme="red"
-									>
-										<i class="fa fa-trash"></i>
-									</Button>
+										icon="lucide-trash"
+										:label="$t('delete')"
+									/>
 									<Button
 										size="sm"
 										@click="$emit('open-weigh', item)"
 										variant="outline"
 										theme="blue"
-									>
-										<i class="fa fa-balance-scale"></i>
-									</Button>
+										icon="lucide-scale"
+										:label="$t('weight_label')"
+									/>
 								</div>
 							</td>
 						</tr>

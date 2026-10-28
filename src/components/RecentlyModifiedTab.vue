@@ -7,15 +7,19 @@
 				</h2>
 				<span class="text-sm text-gray-500">({{ items.length }})</span>
 			</div>
-			<Button size="sm" :loading="loading" @click="$emit('refresh')" variant="subtle">
-				<i class="fa fa-refresh mr-2"></i>{{ $t("refresh") }}
+			<Button
+				size="sm"
+				:loading="loading"
+				@click="$emit('refresh')"
+				variant="subtle"
+				icon-left="lucide-refresh-cw"
+			>
+				{{ $t("refresh") }}
 			</Button>
 		</div>
 
 		<div v-if="items.length === 0" class="text-center py-12">
-			<div class="text-gray-400 text-4xl mb-2">
-				<i class="fa fa-inbox"></i>
-			</div>
+			<span class="lucide-inbox size-5 mb-2" aria-hidden="true" />
 			<p class="text-gray-500">
 				{{ $t("no_recently_modified_item_prices") }}
 			</p>
@@ -84,17 +88,17 @@
 									@click="$emit('add', item)"
 									variant="solid"
 									theme="green"
-								>
-									<i class="fa fa-plus"></i>
-								</Button>
+									icon="lucide-plus"
+									:label="$t('add')"
+								/>
 								<Button
 									size="sm"
 									@click="$emit('open-weigh', item)"
 									variant="outline"
 									theme="blue"
-								>
-									<i class="fa fa-balance-scale"></i>
-								</Button>
+									icon="lucide-scale"
+									:label="$t('weight_label')"
+								/>
 							</div>
 						</td>
 					</tr>

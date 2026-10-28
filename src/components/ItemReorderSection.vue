@@ -5,8 +5,13 @@
 	>
 		<div class="flex items-center justify-between mb-3">
 			<h5 class="text-sm font-semibold text-gray-700">{{ $t("item_reorder_levels") }}</h5>
-			<Button @click="showAddReorderForm = true" variant="subtle" size="sm" theme="green">
-				<i class="fa fa-plus mr-1"></i> {{ $t("add_reorder") }}
+			<Button
+				@click="showAddReorderForm = true"
+				variant="subtle"
+				size="sm"
+				theme="green"
+				icon-left="lucide-plus"
+				>{{ $t("add_reorder") }}
 			</Button>
 		</div>
 		<div class="space-y-3">
@@ -31,9 +36,9 @@
 							size="sm"
 							theme="red"
 							class="pull-right"
-						>
-							<i class="fa fa-trash"></i>
-						</Button>
+							icon="lucide-trash-2"
+							:label="$t('delete')"
+						/>
 					</div>
 				</div>
 			</div>
@@ -76,8 +81,8 @@
 					size="sm"
 					theme="green"
 					:loading="savingReorder"
-				>
-					<i class="fa fa-check mr-1"></i> {{ $t("add") }}
+					icon-left="lucide-plus"
+					>{{ $t("add") }}
 				</Button>
 				<Button
 					@click="
@@ -87,8 +92,9 @@
 					variant="outline"
 					size="sm"
 					theme="gray"
+					icon-left="lucide-x"
 				>
-					<i class="fa fa-times mr-1"></i> {{ $t("cancel") }}
+					{{ $t("cancel") }}
 				</Button>
 			</div>
 		</div>
@@ -100,15 +106,15 @@
 		size="sm"
 		theme="blue"
 		class="mt-4"
-	>
-		<i class="fa fa-plus mr-1"></i> {{ $t("add_first_reorder_level") }}
+		icon-left="lucide-plus"
+		>{{ $t("add_first_reorder_level") }}
 	</Button>
 </template>
 
 <script>
 import { Button } from "frappe-ui";
 import { ref } from "vue";
-import { call } from "frappe-ui";
+import { getApi } from "../api/api";
 import { toast } from "../helpers/toast";
 import { useI18n } from "vue-i18n";
 export default {
@@ -119,6 +125,7 @@ export default {
 	},
 	setup(props) {
 		const { t } = useI18n();
+		const api = getApi();
 		const showAddReorderForm = ref(false);
 		const savingReorder = ref(false);
 		const newReorderData = ref({
@@ -166,14 +173,14 @@ export default {
 
 			savingReorder.value = true;
 			try {
-				await call("label_maker.api.edits.add_item_reorder_level", {
+				await api.call("label_maker.api.edits.add_item_reorder_level", {
 					item_code: props.item.item_code,
 					warehouse_reorder_level: newReorderData.value.warehouse_reorder_level,
 					warehouse_reorder_qty: newReorderData.value.warehouse_reorder_qty,
 				});
 
 				// Reload item
-				const updatedItem = await call("frappe.client.get", {
+				const updatedItem = await api.call("frappe.client.get", {
 					doctype: "Item",
 					name: props.item.item_code,
 					fields: ["*"],
@@ -209,7 +216,7 @@ export default {
 			}
 
 			try {
-				await call("label_maker.api.edits.delete_item_reorder_level", {
+				await api.call("label_maker.api.edits.delete_item_reorder_level", {
 					reorder_name: reorderName,
 				});
 
@@ -220,7 +227,7 @@ export default {
 				});
 
 				// Then reload
-				const updatedItem = await call("frappe.client.get", {
+				const updatedItem = await api.call("frappe.client.get", {
 					doctype: "Item",
 					name: props.item.item_code,
 					fields: ["*"],

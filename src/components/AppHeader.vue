@@ -1,15 +1,24 @@
 <template>
-	<div class="sticky top-0 bg-white border-b border-gray-200 shadow-sm">
+	<div class="sticky top-0 bg-white border-b border-gray-200 shadow-sm z-10">
 		<div class="max-w-7xl py-4 px-6 mx-auto">
 			<div class="flex items-center justify-between">
-				<div class="flex items-center gap-3">
+				<div class="flex items-center gap-5">
+					<img
+						v-if="brandLogo"
+						:src="brandLogo"
+						alt=""
+						aria-hidden="true"
+						class="h-8 w-auto max-w-32 object-contain"
+					/>
 					<div>
-						<!-- TODO: Consider passing a prop for title instead -->
-						<h1 class="text-2xl font-bold text-gray-900" v-if="!stockTakingMode">
-							{{ $t("labels") }}
-						</h1>
-						<h1 class="text-2xl font-bold text-gray-900" v-else>
-							{{ $t("stock_taking") }}
+						<h1
+							:class="
+								brandLogo
+									? 'text-xl font-semibold text-gray-700'
+									: 'text-2xl font-bold text-gray-900'
+							"
+						>
+							{{ stockTakingMode ? $t("stock_taking") : $t("labels") }}
 						</h1>
 						<div
 							v-if="wsConnected"
@@ -37,8 +46,9 @@
 						size="sm"
 						@click="$emit('reconnect')"
 						variant="solid"
+						icon-left="lucide-plug"
 					>
-						<i class="fa fa-plug mr-1"></i>{{ $t("reconnect") }}
+						{{ $t("reconnect") }}
 					</Button>
 					<Dropdown
 						:options="[
@@ -127,20 +137,21 @@
 						v-if="!stockTakingMode && currentListLength > 0 && cardsView"
 						size="sm"
 						@click="$emit('clear')"
+						icon-left="lucide-trash-2"
 						variant="subtle"
 						theme="red"
 					>
-						<i class="fa fa-trash mr-2"></i>{{ $t("clear") }}
+						{{ $t("clear") }}
 					</Button>
 					<Button
 						v-if="!stockTakingMode"
 						:loading="printing"
 						@click="$emit('print')"
 						:disabled="currentListLength === 0"
+						icon-left="lucide-printer"
 						variant="solid"
 						theme="blue"
 					>
-						<i class="fa fa-print mr-2"></i>
 						{{ $t("print") }} ({{ currentListLength }})
 					</Button>
 				</div>
@@ -193,7 +204,11 @@ export default {
 	},
 	setup() {
 		apps.fetch();
-		return { apps, h };
+		return {
+			apps,
+			h,
+			brandLogo: window.brand_logo || null,
+		};
 	},
 	methods: {
 		logOut() {
