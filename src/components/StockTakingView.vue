@@ -163,6 +163,28 @@
 						</span>
 					</span>
 				</div>
+
+				<!-- Barcodes registered on this item -->
+				<div v-if="currentItem.barcodes?.length" class="mt-3">
+					<p class="text-xs text-gray-500 font-medium uppercase tracking-wider mb-1.5">
+						{{ $t("item_barcodes") }}
+					</p>
+					<div class="flex flex-wrap gap-2">
+						<span
+							v-for="bc in currentItem.barcodes"
+							:key="bc.barcode"
+							class="inline-flex items-center gap-2 px-3 py-1.5 rounded-md text-sm font-mono border bg-gray-100 text-gray-900 border-gray-200"
+						>
+							{{ bc.barcode }}
+							<span
+								v-if="bc.uom"
+								class="px-1.5 py-0.5 rounded bg-white text-xs font-sans text-gray-600 border border-gray-300"
+							>
+								{{ bc.uom }}
+							</span>
+						</span>
+					</div>
+				</div>
 			</div>
 		</div>
 

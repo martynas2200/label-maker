@@ -4,15 +4,16 @@
 <svg
    version="1.1"
    id="svg1"
-   width="1024"
-   height="1024"
-   viewBox="0 0 1024 1024"
+   width="800"
+   height="800"
+   viewBox="0 0 800 800"
    xmlns="http://www.w3.org/2000/svg"
    xmlns:svg="http://www.w3.org/2000/svg">
   <defs
      id="defs1" />
   <g
-     id="g1">
+     id="g1"
+     transform="translate(-112.13318,-117.11164)">
     <path
        style="opacity:0.75;fill:#76beb5;fill-opacity:1"
        id="rect1"
