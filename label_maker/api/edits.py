@@ -15,6 +15,8 @@ def add_item_reorder_level(item_code, warehouse_reorder_level, warehouse_reorder
 	Returns:
 		dict: The created Item Reorder document
 	"""
+	frappe.only_for("Label Maker User", message=True)
+
 	try:
 		# Convert to float
 		warehouse_reorder_level = float(warehouse_reorder_level)
@@ -60,6 +62,8 @@ def delete_item_reorder_level(reorder_name):
 	Returns:
 		dict: Success response
 	"""
+	frappe.only_for("Label Maker User", message=True)
+
 	try:
 		frappe.delete_doc("Item Reorder", reorder_name)
 		frappe.db.commit()

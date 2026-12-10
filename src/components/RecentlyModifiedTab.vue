@@ -52,7 +52,7 @@
 				<tbody class="divide-y divide-gray-200">
 					<tr
 						v-for="item in items"
-						:key="item.item_code"
+						:key="`${item.item_code}-${item.uom || item.stock_uom}`"
 						:class="{
 							'recently-modified-row--live': animatedItemCodes.includes(
 								item.item_code
@@ -76,7 +76,8 @@
 							{{ item.item_name }}
 						</td>
 						<td class="px-4 py-3 text-right font-semibold text-gray-900">
-							€{{ (item.standard_rate || 0).toFixed(2) }} / {{ item.stock_uom }}
+							€{{ (item.standard_rate || 0).toFixed(2) }} /
+							{{ item.uom || item.stock_uom }}
 						</td>
 						<td v-if="showStockQty" class="px-4 py-3 text-right text-gray-600">
 							{{ item.stock_qty || 0 }}

@@ -13,6 +13,9 @@
     {% if csrf_token %}
     <script>window.csrf_token = '{{ csrf_token }}';</script>
   	<script>window.brand_logo = {{ brand_logo | tojson }};</script>
+	<script>window.announcement_widget = {{ announcement_widget | tojson }};</script>
+	<script>window.announcement_widget_color = {{ announcement_widget_color | tojson }};</script>
+	<script>window.dismissible_announcement_widget = {{ dismissible_announcement_widget | tojson }};</script>
     <script type="module" src="/src/main.js"></script>
 	{% endif %}
   </body>

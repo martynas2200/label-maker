@@ -162,12 +162,6 @@
 							{{ lastCheck.difference > 0 ? "+" : "" }}{{ lastCheck.difference }}
 						</span>
 					</span>
-					<button
-						@click="saveWithPrevious"
-						class="ml-auto text-xs font-medium text-blue-600 hover:text-blue-800 hover:underline whitespace-nowrap"
-					>
-						{{ $t("save_with_previous") }}
-					</button>
 				</div>
 			</div>
 		</div>
@@ -256,12 +250,84 @@
 				</div>
 			</div>
 		</div>
+
+		<!-- Save choice: shown only when a previous check exists, so the operator cannot repeat a memorised one-button flow -->
+		<Dialog
+			v-model="saveOptionsOpen"
+			:options="{ size: 'md', title: $t('confirm_save_check') }"
+		>
+			<template #body-content>
+				<div v-if="pendingSave" class="space-y-4">
+					<div>
+						<p class="text-sm font-semibold text-gray-900 truncate">
+							{{ pendingSave.item.item_name || pendingSave.item.item_code }}
+						</p>
+						<p class="text-xs text-gray-500">
+							{{ pendingSave.item.item_code }} · {{ $t("system_qty") }}:
+							<span class="font-mono font-medium">{{ pendingSave.systemQty }}</span>
+						</p>
+					</div>
+
+					<p class="text-sm text-gray-600">{{ $t("choose_count_to_save") }}</p>
+
+					<div class="space-y-2">
+						<button
+							type="button"
+							@click="confirmSave(false)"
+							class="w-full text-left rounded-lg border border-gray-300 bg-white p-4 transition-colors hover:border-blue-500 hover:bg-blue-50 focus:outline-none focus:ring-2 focus:ring-blue-500"
+						>
+							<div class="flex items-center justify-between gap-3">
+								<div>
+									<p class="text-sm font-semibold text-gray-900">
+										{{ $t("save_entered_count") }}
+									</p>
+									<p class="text-xs text-gray-500">
+										{{ $t("ignore_previous_count") }}
+									</p>
+								</div>
+								<span class="text-2xl font-bold font-mono text-gray-900">
+									{{ pendingSave.qty }}
+								</span>
+							</div>
+						</button>
+
+						<button
+							type="button"
+							@click="confirmSave(true)"
+							class="w-full text-left rounded-lg border border-gray-300 bg-white p-4 transition-colors hover:border-green-500 hover:bg-green-50 focus:outline-none focus:ring-2 focus:ring-green-500"
+						>
+							<div class="flex items-center justify-between gap-3">
+								<div>
+									<p class="text-sm font-semibold text-gray-900">
+										{{ $t("save_combined_count") }}
+									</p>
+									<p class="text-xs text-gray-500">
+										{{ $t("previous_count") }}
+										<span class="font-mono">{{ pendingSave.prevQty }}</span>
+										+ {{ $t("current_count") }}
+										<span class="font-mono">{{ pendingSave.qty }}</span>
+									</p>
+								</div>
+								<span class="text-2xl font-bold font-mono text-green-700">
+									{{ pendingSave.combinedQty }}
+								</span>
+							</div>
+						</button>
+					</div>
+				</div>
+			</template>
+			<template #actions>
+				<Button variant="outline" @click="cancelSaveOptions">
+					{{ $t("cancel") }}
+				</Button>
+			</template>
+		</Dialog>
 	</div>
 </template>
 
 <script>
 import { ref, computed, nextTick, watch } from "vue";
-import { Button, FeatherIcon } from "frappe-ui";
+import { Button, Dialog, FeatherIcon } from "frappe-ui";
 import { useBarcodeScanner } from "../composables/useBarcodeScanner";
 import { getStockTakeService } from "../api/stocktake";
 import { toast } from "../helpers/toast";
@@ -271,7 +337,7 @@ import ScanLoadingOverlay from "./ScanLoadingOverlay.vue";
 
 export default {
 	name: "StockTakingView",
-	components: { Button, FeatherIcon, BarcodeInput, ScanLoadingOverlay },
+	components: { Button, Dialog, FeatherIcon, BarcodeInput, ScanLoadingOverlay },
 	props: {
 		initialBarcode: {
 			type: String,
@@ -287,18 +353,27 @@ export default {
 		const systemQty = ref(null);
 		const actualQty = ref(null);
 		const lastCheck = ref(null);
+		const scannedBarcode = ref("");
 		const saving = ref(false);
 		const checkedItems = ref([]);
+		const saveOptionsOpen = ref(false);
+		const pendingSave = ref(null);
 		let scanVersion = 0;
+
+		async function focusQuantityInput() {
+			await nextTick();
+			const qtyInput = document.querySelector('input[type="number"]');
+			if (qtyInput) qtyInput.focus();
+		}
 
 		const { barcode, barcodeInputRef, focusInput, processBarcode, isProcessing } =
 			useBarcodeScanner({
-				active: ref(true),
+				active: computed(() => !saveOptionsOpen.value),
 				getSpeechRequest: () => ({
 					language: navigator.language,
 					speechType: "quantity",
 				}),
-				onItem: async (item) => {
+				onItem: async (item, scannedCode) => {
 					const currentScanVersion = ++scanVersion;
 					if (!item.is_stock_item) {
 						toast({
@@ -321,14 +396,11 @@ export default {
 					currentItem.value = item;
 					systemQty.value = item.stock_qty ?? 0;
 					lastCheck.value = last;
+					scannedBarcode.value = scannedCode || "";
 					actualQty.value = item?.weight > 0 ? item.weight : null;
 				},
 				// Focus the quantity input after a successful scan
-				focusAfterScan: async () => {
-					await nextTick();
-					const qtyInput = document.querySelector('input[type="number"]');
-					if (qtyInput) qtyInput.focus();
-				},
+				focusAfterScan: focusQuantityInput,
 			});
 
 		watch(
@@ -341,6 +413,10 @@ export default {
 			},
 			{ immediate: true }
 		);
+
+		watch(saveOptionsOpen, (open) => {
+			if (!open) pendingSave.value = null;
+		});
 
 		const difference = computed(() => {
 			if (systemQty.value === null || actualQty.value === null) return null;
@@ -362,26 +438,12 @@ export default {
 			});
 		}
 
-		async function saveCheck() {
-			if (actualQty.value === null && actualQty.value !== 0) return;
-			if (!currentItem.value) return;
-
-			const itemToSave = currentItem.value;
-			const systemQtyToSave = systemQty.value;
-			const qty = Number(actualQty.value);
-			if (isNaN(qty)) {
-				toast({
-					title: t("invalid_quantity"),
-					variant: "warning",
-				});
-				return;
-			}
-
+		async function saveQuantity(item, systemQtyAtSave, qty, barcodeAtSave) {
 			saving.value = true;
 			try {
-				const record = await stockTakeService.saveCheck(itemToSave.item_code, qty, {
-					item_name: itemToSave.item_name,
-					system_qty: systemQtyToSave,
+				const record = await stockTakeService.saveCheck(item.item_code, qty, {
+					barcode: barcodeAtSave,
+					system_qty: systemQtyAtSave,
 				});
 
 				checkedItems.value = [
@@ -396,17 +458,17 @@ export default {
 				];
 
 				toast({
-					title: t("checked_item", { item_code: itemToSave.item_code }),
+					title: t("checked_item", { item_code: item.item_code }),
 					text: t("counted_system_quantity", {
 						qty,
-						systemQty: systemQtyToSave,
+						systemQty: systemQtyAtSave,
 					}),
 					variant: "success",
 					timeout: 2,
 				});
 
 				// Auto-reset for the next scan
-				if (currentItem.value === itemToSave) dismissItem();
+				if (currentItem.value === item) dismissItem();
 			} catch (e) {
 				toast({
 					text: String(e?.message || e),
@@ -417,27 +479,65 @@ export default {
 			}
 		}
 
-		async function saveWithPrevious() {
-			if (!currentItem.value || !lastCheck.value) return;
+		async function saveCheck() {
+			if (saveOptionsOpen.value) return;
+			if (actualQty.value === null && actualQty.value !== 0) return;
+			if (!currentItem.value) return;
 
-			const prevQty = lastCheck.value.actual_qty;
-			const currentEntry = Number(actualQty.value) || 0;
-			const newQty = prevQty + currentEntry;
+			const item = currentItem.value;
+			const systemQtyAtSave = systemQty.value;
+			const barcodeAtSave = scannedBarcode.value;
+			const qty = Number(actualQty.value);
+			if (isNaN(qty)) {
+				toast({
+					title: t("invalid_quantity"),
+					variant: "warning",
+				});
+				return;
+			}
 
-			const confirmed = window.confirm(
-				t("take_previous_count", { prevQty, currentEntry, newQty })
-			);
-			if (!confirmed) return;
+			// A previous count exists: never save silently, because the operator
+			// must choose between the entered quantity and previous + entered.
+			const previous = lastCheck.value;
+			if (previous?.checked_at) {
+				const prevQty = Number(previous.actual_qty) || 0;
+				pendingSave.value = {
+					item,
+					systemQty: systemQtyAtSave,
+					barcode: barcodeAtSave,
+					qty,
+					prevQty,
+					combinedQty: prevQty + qty,
+				};
+				saveOptionsOpen.value = true;
+				return;
+			}
 
-			actualQty.value = newQty;
-			await saveCheck();
+			await saveQuantity(item, systemQtyAtSave, qty, barcodeAtSave);
+		}
+
+		async function confirmSave(usePrevious) {
+			const pending = pendingSave.value;
+			if (!pending) return;
+
+			const qty = usePrevious ? pending.combinedQty : pending.qty;
+			saveOptionsOpen.value = false;
+			await saveQuantity(pending.item, pending.systemQty, qty, pending.barcode);
+		}
+
+		function cancelSaveOptions() {
+			saveOptionsOpen.value = false;
+			focusQuantityInput();
 		}
 
 		function dismissItem() {
+			saveOptionsOpen.value = false;
+			pendingSave.value = null;
 			currentItem.value = null;
 			systemQty.value = null;
 			actualQty.value = null;
 			lastCheck.value = null;
+			scannedBarcode.value = "";
 			focusInput();
 		}
 
@@ -451,12 +551,15 @@ export default {
 			lastCheck,
 			saving,
 			checkedItems,
+			saveOptionsOpen,
+			pendingSave,
 			difference,
 			mismatchCount,
 			formatDate,
 			processBarcode,
 			saveCheck,
-			saveWithPrevious,
+			confirmSave,
+			cancelSaveOptions,
 			dismissItem,
 			focusInput,
 		};

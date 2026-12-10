@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Invoice Helper\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-10-21 14:37+0018\n"
+"POT-Creation-Date: 2026-12-10 00:21+0018\n"
 "PO-Revision-Date: 2026-09-10 09:10+0000\n"
 "Last-Translator: Auto-generated <>\n"
 "Language: lt\n"
@@ -14,22 +14,24 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.16.0\n"
 
-
-
-msgid "Label Maker"
-msgstr "Etiketės kūrėjas"
+#. Description of the 'HTML Template' (Section Break) field in DocType 'Label
+#. Type'
+#: label_maker/label_maker/doctype/label_type/label_type.json
+#, python-format
+msgid "<b>Jinja2 template rendered server-side.</b><br><b>Context:</b> <code>item</code> (all item fields), <code>barcode</code>, <code>price</code>, <code>selling_rate</code>, <code>price_per_unit</code>, <code>label_type</code>.<br><b>Helpers:</b> <code>code128_svg(barcode, height=64, module_width=2)</code> — Code 128 SVG; <code>datamatrix_svg(payload)</code> — Data Matrix SVG; <code>barcode_svg</code> — pre-rendered Code 128.<br><b>Options:</b> <code>option_1</code>, <code>option_2</code>, … (1/0 in settings row order) and <code>options['Add package fee']</code> from Label Maker Settings → Label Options.<br><b>Weighted labels:</b> <code>weight</code>, <code>total_price</code>, <code>stock_uom</code> — e.g. <code>{% set grams = ((weight|float) * 1000)|round(0)|int %}</code> and <code>{% set packed = '2200' ~ (barcode|string).rjust(13, '0') ~ ('%04d'|format(grams)) %}</code>.<br><b>Filters:</b> <code>|bold</code> / <code>|uppercase_bold</code>.<br><b>Note:</b> auto-escaping is off, so <code>|safe</code> is unnecessary."
+msgstr "<b>Jinja2 šablonas, pateiktas serverio pusėje.</b><br><b>Kontekstas:</b> <code>item</code> (visi prekės laukai), <code>barcode</code>, <code>price</code>, <code>selling_rate</code>, <code>price_per_unit</code>, <code>label_type</code>.<br><b>Pagalbinės funkcijos:</b> <code>code128_svg(barcode, height=64, module_width=2)</code> — Code 128 SVG; <code>datamatrix_svg(payload)</code> — Data Matrix SVG; <code>barcode_svg</code> — iš anksto sugeneruotas Code 128.<br><b>Parinktys:</b> <code>option_1</code>, <code>option_2</code>, … (1/0 nustatymų eilutės tvarka) ir <code>options['Pridėti pakuotės mokestį']</code> iš Etikečių kūrėjo nustatymai → Etikečių parinktys.<br><b>Svorio etiketės:</b> <code>weight</code>, <code>total_price</code>, <code>stock_uom</code> — pvz., <code>{% set grams = ((weight|float) * 1000)|round(0)|int %}</code> ir <code>{% set packed = '2200' ~ (barcode|string).rjust(13, '0') ~ ('%04d'|format(grams)) %}</code>.<br><b>Filtrai:</b> <code>|bold</code> / <code>|uppercase_bold</code>.<br><b>Pastaba:</b> auto-escaping išjungtas, todėl <code>|safe</code> nereikalingas."
 
 #. Label of the actual_qty (Float) field in DocType 'Stock Check Log'
-#: label_maker/label_maker/doctype/stock_check_log/stock_check_log.json:44
-#: label_maker/label_maker/report/stock_check_status/stock_check_status.py:65
+#: label_maker/label_maker/doctype/stock_check_log/stock_check_log.json:46
+#: label_maker/label_maker/report/stock_check_status/stock_check_status.py:67
 msgid "Actual Qty"
 msgstr "Faktinis kiekis"
 
-#: label_maker/api/stocktake.py:51
+#: label_maker/api/stocktake.py:28
 msgid "Actual quantity cannot be negative"
 msgstr "Faktinis kiekis negali būti neigiamas"
 
-#: label_maker/api/stocktake.py:48
+#: label_maker/api/stocktake.py:25
 msgid "Actual quantity is required"
 msgstr "Reikalingas faktinis kiekis"
 
@@ -43,33 +45,50 @@ msgstr "Brūkšninis kodas"
 msgid "Barcode Rule"
 msgstr "Brūkšninių kodų taisyklė"
 
+#. Description of the 'Printer Name' (Data) field in DocType 'Label Type'
+#: label_maker/label_maker/doctype/label_type/label_type.json:131
+msgid "Browser Print device name (e.g. ZDesigner ZD220-203dpi ZPL)."
+msgstr "Browser Print įrenginio pavadinimas (pvz., ZDesigner ZD220-203dpi ZPL)."
+
 #. Description of the 'Custom CSS' (Code) field in DocType 'Label Type'
-#: label_maker/label_maker/doctype/label_type/label_type.json:109
+#: label_maker/label_maker/doctype/label_type/label_type.json:102
 msgid "CSS injected into the print popup alongside the label dimensions. Scoped to .label { width: <width>mm; height: <height>mm; } by default."
 msgstr "CSS įterpiamas į spausdinimo iššokantį langą kartu su etiketės matmenimis. Pagal numatytuosius nustatymus jis yra susietas su .label { width: <width>mm; height: <height>mm; }."
 
 #. Label of the checked_at (Datetime) field in DocType 'Stock Check Log'
-#: label_maker/label_maker/doctype/stock_check_log/stock_check_log.json:69
+#: label_maker/label_maker/doctype/stock_check_log/stock_check_log.json:71
 msgid "Checked At"
 msgstr "Patikros laikas"
 
 #. Label of the checked_by (Data) field in DocType 'Stock Check Log'
-#: label_maker/label_maker/doctype/stock_check_log/stock_check_log.json:63
-#: label_maker/label_maker/report/stock_check_status/stock_check_status.py:59
+#: label_maker/label_maker/doctype/stock_check_log/stock_check_log.json:65
+#: label_maker/label_maker/report/stock_check_status/stock_check_status.py:61
 msgid "Checked By"
 msgstr "Patikrino"
 
 #. Label of the columns (Int) field in DocType 'Label Type'
-#: label_maker/label_maker/doctype/label_type/label_type.json:50
+#: label_maker/label_maker/doctype/label_type/label_type.json:43
 msgid "Columns"
 msgstr "Stulpeliai"
 
-#: label_maker/label_maker/report/stock_check_status/stock_check_status.py:47
+#: label_maker/label_maker/report/stock_check_status/stock_check_status.py:49
 msgid "Counted"
 msgstr "Ar skaičiuota"
 
+#: label_maker/label_maker/doctype/stock_check_log/stock_check_log_list.js:10
+msgid "Create Stock Reconciliation"
+msgstr "Sukurti atsargų suderinimą"
+
+#: label_maker/label_maker/doctype/stock_check_log/stock_check_log_list.js:18
+msgid "Create a draft Stock Reconciliation for {0} selected row(s)? Only the newest check per item is used."
+msgstr "Sukurti juodraštinį atsargų suderinimą {0} pasirinktai eilutei (-ėms)? Naudojama tik naujausia prekės patikra."
+
+#: label_maker/label_maker/doctype/stock_check_log/stock_check_log_list.js:27
+msgid "Creating Stock Reconciliation…"
+msgstr "Kuriamas atsargų suderinimas…"
+
 #. Label of the css (Code) field in DocType 'Label Type'
-#: label_maker/label_maker/doctype/label_type/label_type.json:105
+#: label_maker/label_maker/doctype/label_type/label_type.json:98
 msgid "Custom CSS"
 msgstr "Pasirinktinis CSS"
 
@@ -85,17 +104,17 @@ msgstr "Numatytoji etiketės rūšis"
 
 #. Label of the default_warehouse (Link) field in DocType 'Label Maker
 #. Settings'
-#: label_maker/label_maker/doctype/label_maker_settings/label_maker_settings.json:74
+#: label_maker/label_maker/doctype/label_maker_settings/label_maker_settings.json:85
 msgid "Default Warehouse"
 msgstr "Numatytasis sandėlis"
 
 #. Label of the default_warehouse_group (Link) field in DocType 'Label Maker
 #. Settings'
-#: label_maker/label_maker/doctype/label_maker_settings/label_maker_settings.json:64
+#: label_maker/label_maker/doctype/label_maker_settings/label_maker_settings.json:75
 msgid "Default Warehouse Group"
 msgstr "Numatyta sandėlių grupė"
 
-#: label_maker/api/edits.py:27
+#: label_maker/api/edits.py:29
 msgid "Default warehouse and warehouse group not configured in Label Maker Settings"
 msgstr "Numatytasis sandėlis ir sandėlių grupė nėra sukonfigūruoti etikečių kūrėjo nustatymuose"
 
@@ -105,142 +124,170 @@ msgid "Deposit Items per Stock UOM"
 msgstr "Užstato vienetų skaičius atsargų vienete"
 
 #. Label of the description (Small Text) field in DocType 'Label Type'
-#: label_maker/label_maker/doctype/label_type/label_type.json:20
+#: label_maker/label_maker/doctype/label_type/label_type.json:13
 msgid "Description"
 msgstr "Aprašymas"
 
+#: label_maker/label_maker/doctype/label_type/label_type.js:10
+msgid "Detect Printers"
+msgstr "Aptikti spausdintuvus"
+
 #. Label of the difference (Float) field in DocType 'Stock Check Log'
-#: label_maker/label_maker/doctype/stock_check_log/stock_check_log.json:52
-#: label_maker/label_maker/report/stock_check_status/stock_check_status.py:72
+#: label_maker/label_maker/doctype/stock_check_log/stock_check_log.json:54
+#: label_maker/label_maker/report/stock_check_status/stock_check_status.py:74
 msgid "Difference"
 msgstr "Skirtumas"
 
 #. Label of the dimensions_section (Section Break) field in DocType 'Label
 #. Type'
-#: label_maker/label_maker/doctype/label_type/label_type.json:57
+#: label_maker/label_maker/doctype/label_type/label_type.json:50
 msgid "Dimensions"
 msgstr "Matmenys"
 
 #. Description of the 'Weighted' (Check) field in DocType 'Label Type'
-#: label_maker/label_maker/doctype/label_type/label_type.json:42
+#: label_maker/label_maker/doctype/label_type/label_type.json:35
 msgid "Enable weight-entry workflow for this label type (e.g. deli / fresh items sold by weight)."
 msgstr "Įgalinti svorio įrašymo darbų eigą šiai etiketės rūšiai (pvz., deli / atvėsintos prekės, pardaviamos pagal svorį)."
 
-#: label_maker/api/edits.py:49
+#. Description of the 'Printer UID' (Data) field in DocType 'Label Type'
+#: label_maker/label_maker/doctype/label_type/label_type.json:143
+msgid "Exact Browser Print device UID. Used only when no device matches the name."
+msgstr "Tikslus Browser Print įrenginio UID. Naudojamas tik tada, kai joks įrenginys neatitinka pavadinimo."
+
+#: label_maker/api/edits.py:51
 msgid "Failed to add reorder level: {0}"
 msgstr "Nepavyko pridėti užsakymo lygio: {0}"
 
-#: label_maker/api/edits.py:70
+#: label_maker/api/edits.py:74
 msgid "Failed to delete reorder level: {0}"
 msgstr "Nepavyko ištrinti užsakymo lygio: {0}"
 
-#: label_maker/api/stocktake.py:95
+#: label_maker/api/stocktake.py:71
 msgid "Failed to save stock check: {0}"
 msgstr "Nepavyko išsaugoti atsargų patikros: {0}"
 
 #. Description of the 'ZPL Template' (Code) field in DocType 'Label Type'
-#: label_maker/label_maker/doctype/label_type/label_type.json:124
+#: label_maker/label_maker/doctype/label_type/label_type.json:117
 msgid "Full ZPL command string with Jinja2 expressions. Example: ^XA^FO50,50^ADN,36,20^FD{{ item.item_name }}^FS^XZ"
 msgstr "Pilnas ZPL komandų eilutė su Jinja2 išraiškomis. Pavyzdys: ^XA^FO50,50^ADN,36,20^FD{{ item.item_name }}^FS^XZ"
 
+#: label_maker/api/stocktake.py:317
+msgid "Generated from Stock Check Log: {0}"
+msgstr "Sugeneruota iš atsargų patikros žurnalo įrašų: {0}"
+
 #. Description of the 'Google TTS API Key' (Password) field in DocType 'Label
 #. Maker Settings'
-#: label_maker/label_maker/doctype/label_maker_settings/label_maker_settings.json:44
+#: label_maker/label_maker/doctype/label_maker_settings/label_maker_settings.json:66
 msgid "Google Cloud Text-to-Speech API key. Used to announce prices aloud when an item is scanned. Leave blank to disable voice announcements."
 msgstr "Google Cloud teksto į kalbą API raktas. Naudojamas kainoms garsiai paskelbti, kai prekė nuskenuojama. Palikite tuščią, jei norite išjungti balso pranešimus."
 
 #. Label of the tts_api_key (Password) field in DocType 'Label Maker Settings'
-#: label_maker/label_maker/doctype/label_maker_settings/label_maker_settings.json:42
+#: label_maker/label_maker/doctype/label_maker_settings/label_maker_settings.json:64
 msgid "Google TTS API Key"
 msgstr "Google TTS API raktas"
 
-#: label_maker/api/settings.py:86
+#: label_maker/api/speech.py:41
 msgid "Google Text-to-Speech is not configured"
 msgstr "Google teksto į kalbą funkcija nėra sukonfigūruota"
 
-#: label_maker/api/settings.py:99
+#: label_maker/api/speech.py:54
 msgid "Google Text-to-Speech request failed"
 msgstr "Google teksto į kalbą užklausa nepavyko"
 
-#: label_maker/api/settings.py:103
+#: label_maker/api/speech.py:58
 msgid "Google Text-to-Speech returned no audio"
 msgstr "Google teksto į kalbą funkcija negrąžino garso"
 
 #. Label of the template (Code) field in DocType 'Label Type'
-#: label_maker/label_maker/doctype/label_type/label_type.json:97
+#: label_maker/label_maker/doctype/label_type/label_type.json:90
 msgid "HTML Body Template"
 msgstr "HTML kūno šablonas"
 
 #. Label of the html_template_section (Section Break) field in DocType 'Label
 #. Type'
-#: label_maker/label_maker/doctype/label_type/label_type.json:90
+#: label_maker/label_maker/doctype/label_type/label_type.json:83
 msgid "HTML Template"
 msgstr "HTML šablonas"
 
 #. Label of the hardware_section (Section Break) field in DocType 'Label Maker
 #. Settings'
-#: label_maker/label_maker/doctype/label_maker_settings/label_maker_settings.json:26
+#: label_maker/label_maker/doctype/label_maker_settings/label_maker_settings.json:48
 msgid "Hardware & Connectivity"
 msgstr "Įrenginiai ir jungtys"
 
 #. Label of the height (Float) field in DocType 'Label Type'
-#: label_maker/label_maker/doctype/label_type/label_type.json:68
+#: label_maker/label_maker/doctype/label_type/label_type.json:61
 msgid "Height (mm)"
 msgstr "Aukštis (mm)"
+
+#. Description of the 'Stock Check Day Number' (Int) field in DocType 'Label
+#. Maker Settings'
+#: label_maker/label_maker/doctype/label_maker_settings/label_maker_settings.json:96
+msgid "How many days back a saved stock check still counts as the item's last check when scanning in Stock Taking."
+msgstr "Kiek dienų atgal išsaugota atsargų patikra vis dar laikoma paskutine prekės patikra, kai skenuojama atsargų tikrinimo metu."
+
+#. Description of the 'Option Name' (Data) field in DocType 'Label Option'
+#: label_maker/label_maker/doctype/label_option/label_option.json:23
+msgid "Human name of the option, e.g. Add package fee. The 1/0 value is supplied by the print form and exposed to templates as option_N (row order) and options['Add package fee']."
+msgstr "Žmogaus pavadinimas parinkčiai, pvz., Pridėti pakuotės mokestį. 1/0 reikšmę pateikia spausdinimo forma ir ji pateikiama šablonuose kaip option_N (eilutės tvarka) ir options['Pridėti pakuotės mokestį']."
 
 #: label_maker/label_maker/report/stock_check_status/stock_check_status.js:20
 msgid "Include All Items With Stock"
 msgstr "Įtraukti visas prekes su atsargomis"
 
+#: label_maker/label_maker/doctype/label_type/label_type.js:86
+msgid "Install and start Zebra Browser Print on this computer, then open {0} once to trust its certificate."
+msgstr "Įdiekite ir paleiskite Zebra Browser Print šiame kompiuteryje, tada vieną kartą atidarykite {0}, kad pasitikėtumėte jo sertifikatu."
+
 #. Label of the inventory_section (Section Break) field in DocType 'Label Maker
 #. Settings'
-#: label_maker/label_maker/doctype/label_maker_settings/label_maker_settings.json:48
+#: label_maker/label_maker/doctype/label_maker_settings/label_maker_settings.json:70
 msgid "Inventory"
 msgstr "Inventorius"
 
 #. Label of the item_code (Link) field in DocType 'Stock Check Log'
 #: label_maker/label_maker/doctype/stock_check_log/stock_check_log.json:12
-#: label_maker/label_maker/report/stock_check_status/stock_check_status.py:20
+#: label_maker/label_maker/report/stock_check_status/stock_check_status.py:22
 msgid "Item Code"
 msgstr "Prekės kodas"
 
 #: label_maker/label_maker/report/stock_check_status/stock_check_status.js:8
-#: label_maker/label_maker/report/stock_check_status/stock_check_status.py:33
+#: label_maker/label_maker/report/stock_check_status/stock_check_status.py:35
 msgid "Item Group"
 msgstr "Prekės grupė"
 
 #. Label of the item_name (Data) field in DocType 'Stock Check Log'
 #: label_maker/label_maker/doctype/stock_check_log/stock_check_log.json:22
-#: label_maker/label_maker/report/stock_check_status/stock_check_status.py:27
+#: label_maker/label_maker/report/stock_check_status/stock_check_status.py:29
 msgid "Item Name"
 msgstr "Prekės pavadinimas"
 
-#. Description of the 'Packaging Bag Item' (Link) field in DocType 'Label Maker
-#. Settings'
-#: label_maker/label_maker/doctype/label_maker_settings/label_maker_settings.json:56
-msgid "Item charged for single-use packaging bags on weighted labels (e.g. a plastic bag fee). When selected, the bag fee is added to the printed label total."
-msgstr "Prekė, už kurią mokama už vieną kartą naudojamų pakavimo maišelio (pvz., plastikinio maišelio mokestis). Pasirinkus, maišelio mokestis yra pridėtas prie spausdinto etiketės galutinio sumos."
+#: label_maker/api/stocktake.py:249
+msgid "Item has reached its end of life"
+msgstr "Prekė pasiekė savo eksploatacijos pabaigą"
 
-#: label_maker/api/stocktake.py:45
-msgid "Item code is required"
-msgstr "Reikalingas prekės kodas"
+#: label_maker/api/stocktake.py:237
+msgid "Item is disabled"
+msgstr "Prekė išjungta"
+
+#: label_maker/api/stocktake.py:234
+msgid "Item is not a stock item"
+msgstr "Prekė nėra atsargų prekė"
+
+#: label_maker/api/stocktake.py:231
+msgid "Item no longer exists"
+msgstr "Prekės nebėra"
 
 #. Description of the 'HTML Body Template' (Code) field in DocType 'Label Type'
-#: label_maker/label_maker/doctype/label_type/label_type.json:101
-msgid "Jinja2 HTML fragment placed inside <div class=\"label\">. Use {{ item.item_name }}, {{ barcode }}, {{ price }}, etc."
-msgstr "Jinja2 HTML fragmentas, įdėtas į <div class=\"label\">. Naudokite {{ item.item_name }}, {{ barcode }}, {{ price }} ir kt."
+#: label_maker/label_maker/doctype/label_type/label_type.json:94
+msgid "Jinja2 HTML fragment placed inside <div class=\"label\">. Use {{ item.item_name | bold }}, {{ barcode }}, {{ barcode_svg }}, {{ price }}, etc. For custom barcode sizing: {{ code128_svg(barcode, height=64, module_width=2) }}"
+msgstr "Jinja2 HTML fragmentas, pateiktas <div class=\"label\">. Naudokite {{ item.item_name | bold }}, {{ barcode }}, {{ barcode_svg }}, {{ price }} ir kt. Norėdami tinkinti brūkšninių kodų dydį: {{ code128_svg(barcode, height=64, module_width=2) }}"
 
 #. Description of the 'ZPL Template' (Section Break) field in DocType 'Label
 #. Type'
-#: label_maker/label_maker/doctype/label_type/label_type.json:116
+#: label_maker/label_maker/doctype/label_type/label_type.json:109
 msgid "Jinja2 ZPL template rendered server-side. Same context variables as the HTML template."
 msgstr "Jinja2 ZPL šablonas, pateiktas serverio pusėje. Tie patys konteksto kintamieji kaip HTML šablone."
-
-#. Description of the 'HTML Template' (Section Break) field in DocType 'Label
-#. Type'
-#: label_maker/label_maker/doctype/label_type/label_type.json:93
-msgid "Jinja2 template rendered server-side. Available context variables: item (all item fields), barcode (primary barcode string), price (formatted string), price_per_unit (string or null), label_type (this document)."
-msgstr "Jinja2 šablonas, pateiktas serverio pusėje. Galimi konteksto kintamieji: item (visi prekės laukai), barcode (pagrindinė brūkšninio kodo eilutė), price (suformatuota eilutė), price_per_unit (eilutė arba null), label_type (šis dokumentas)."
 
 #. Name of a DocType
 #: label_maker/label_maker/doctype/label_maker_settings/label_maker_settings.json:3
@@ -248,19 +295,28 @@ msgid "Label Maker Settings"
 msgstr "Etikečių kūrėjo nustatymai"
 
 #. Name of a role
-#: label_maker/label_maker/doctype/barcode_rule/barcode_rule.json:40
-#: label_maker/label_maker/doctype/label_maker_settings/label_maker_settings.json:92
-#: label_maker/label_maker/doctype/label_type/label_type.json:139
-#: label_maker/label_maker/doctype/stock_check_log/stock_check_log.json:96
+#: label_maker/label_maker/doctype/barcode_rule/barcode_rule.json:31
+#: label_maker/label_maker/doctype/label_maker_settings/label_maker_settings.json:111
+#: label_maker/label_maker/doctype/label_type/label_type.json:158
+#: label_maker/label_maker/doctype/stock_check_log/stock_check_log.json:89
 msgid "Label Maker User"
 msgstr "Etikečių kūrėjas"
 
-#. Label of the label_name (Data) field in DocType 'Label Type'
-#: label_maker/label_maker/doctype/label_type/label_type.json:13
-msgid "Label Name"
-msgstr "Etiketės pavadinimas"
-
 #. Name of a DocType
+#: label_maker/label_maker/doctype/label_option/label_option.json:3
+msgid "Label Option"
+msgstr "Etiketės parinktis"
+
+#. Label of the label_options_section (Section Break) field in DocType 'Label
+#. Maker Settings'
+#. Label of the label_options (Table) field in DocType 'Label Maker Settings'
+#: label_maker/label_maker/doctype/label_maker_settings/label_maker_settings.json:36
+msgid "Label Options"
+msgstr "Etiketės parinktys"
+
+#. Label of the label_type (Link) field in DocType 'Label Option'
+#. Name of a DocType
+#: label_maker/label_maker/doctype/label_option/label_option.json:11
 #: label_maker/label_maker/doctype/label_type/label_type.json:3
 msgid "Label Type"
 msgstr "Etiketės tipas"
@@ -268,34 +324,43 @@ msgstr "Etiketės tipas"
 #. Description of the 'Default Label Type' (Link) field in DocType 'Label Maker
 #. Settings'
 #: label_maker/label_maker/doctype/label_maker_settings/label_maker_settings.json:22
-msgid "Label Type used when printing from the main list. Must be configured before printing."
-msgstr "Etiketės tipas, naudojamas spausdinant iš pagrindinio sąrašo. Prieš spausdinimą būtina sukonfigūruoti."
+msgid "Label Type used when printing from the main list."
+msgstr "Etiketės tipas, naudojamas spausdinant iš pagrindinio sąrašo."
 
-#: index.html:6 label_maker/www/labels.html:6
+#: index.html:6 label_maker/api/logo.py:77 label_maker/www/labels.html:6
 msgid "Labels"
 msgstr "Etiketės"
 
-#: label_maker/label_maker/report/stock_check_status/stock_check_status.py:53
+#: label_maker/label_maker/report/stock_check_status/stock_check_status.py:55
 msgid "Last Checked At"
 msgstr "Paskutinį kartą patikrinta"
 
 #. Label of the margin_left (Float) field in DocType 'Label Type'
-#: label_maker/label_maker/doctype/label_type/label_type.json:84
+#: label_maker/label_maker/doctype/label_type/label_type.json:77
 msgid "Margin Left (mm)"
 msgstr "Kairės paraštė (mm)"
 
 #. Label of the margin_top (Float) field in DocType 'Label Type'
-#: label_maker/label_maker/doctype/label_type/label_type.json:78
+#: label_maker/label_maker/doctype/label_type/label_type.json:71
 msgid "Margin Top (mm)"
 msgstr "Viršutinė paraštė (mm)"
 
-#: label_maker/label_maker/report/stock_check_status/stock_check_status.py:153
+#: label_maker/label_maker/report/stock_check_status/stock_check_status.py:156
 msgid "No"
 msgstr "Ne"
 
-#: label_maker/utils/guard.py:12
-msgid "Not permitted"
+#: label_maker/label_maker/doctype/label_type/label_type.js:56
+msgid "No Zebra printers were found on this computer."
+msgstr "Šiame kompiuteryje nerasta jokių Zebra spausdintuvų."
+
+#: label_maker/label_maker/doctype/stock_check_log/stock_check_log.py:13
+#: label_maker/label_maker/doctype/stock_check_log/stock_check_log.py:19
+msgid "Not Allowed"
 msgstr "Neleidžiama"
+
+#: label_maker/api/stocktake.py:301
+msgid "Nothing to reconcile."
+msgstr "Nėra ką suderinti."
 
 #. Description of the 'Deposit Items per Stock UOM' (Int) field in DocType
 #. 'Item'
@@ -304,25 +369,64 @@ msgid "Number of deposit-bearing items (e.g., bottles or cans) in one stock UOM 
 msgstr "Užstato vienetų (pvz., butelių ar skardinių) skaičius viename šios prekės atsargų matavimo vienete, pvz., 6 – pakuotėje su 6 buteliais."
 
 #. Description of the 'Columns' (Int) field in DocType 'Label Type'
-#: label_maker/label_maker/doctype/label_type/label_type.json:53
+#: label_maker/label_maker/doctype/label_type/label_type.json:46
 msgid "Number of label columns per printed sheet row."
 msgstr "Spausdinamo lapo eilutėje esančių etikečių stulpelių skaičius."
 
-#. Label of the package_item (Link) field in DocType 'Label Maker Settings'
-#: label_maker/label_maker/doctype/label_maker_settings/label_maker_settings.json:53
-msgid "Packaging Bag Item"
-msgstr "Pakavimo maišelio prekė"
+#: label_maker/api/stocktake.py:204
+msgid "Older check for the same item was ignored"
+msgstr "Ankstesnė tos pačios prekės patikra buvo ignoruojama"
+
+#. Label of the option_name (Data) field in DocType 'Label Option'
+#: label_maker/label_maker/doctype/label_option/label_option.json:19
+msgid "Option Name"
+msgstr "Parinkties pavadinimas"
+
+#. Description of the 'Label Options' (Section Break) field in DocType 'Label
+#. Maker Settings'
+#: label_maker/label_maker/doctype/label_maker_settings/label_maker_settings.json
+msgid "Per-label-type extras. Add one row per named option (e.g. 'Add package fee'); the print dialog renders a checkbox for each, and the selected values are exposed to the Label Type template as option_1, option_2, … (row order) and by name via options (e.g. options['Add package fee'])."
+msgstr "Papildomi nustatymai kiekvienai etiketės rūšiai. Pridėkite po vieną eilutę kiekvienai pavadintai parinkčiai (pvz., „Pridėti pakuotės mokestį“); spausdinimo dialogo lange bus rodoma žymimasis laukelis kiekvienai parinkčiai, o pasirinktos reikšmės bus pateikiamos etiketės tipo šablone kaip option_1, option_2, … (eilutės tvarka) ir pagal pavadinimą per options (pvz., options['Pridėti pakuotės mokestį'])."
+
+#. Description of the 'Selling Price List' (Link) field in DocType 'Label Maker
+#. Settings'
+#: label_maker/label_maker/doctype/label_maker_settings/label_maker_settings.json:32
+msgid "Price List used to look up selling prices for items and labels. When blank, the first valid selling price found is used."
+msgstr "Kainoraštis, naudojamas ieškant prekių ir etikečių pardavimo kainų. Jei palikta tuščia, naudojama pirmoji rasta galiojanti pardavimo kaina."
 
 #. Label of the print_format (Select) field in DocType 'Label Type'
-#: label_maker/label_maker/doctype/label_type/label_type.json:30
+#: label_maker/label_maker/doctype/label_type/label_type.json:23
 msgid "Print Format"
 msgstr "Spausdinimo formatas"
 
 #. Label of the print_settings_section (Section Break) field in DocType 'Label
 #. Type'
-#: label_maker/label_maker/doctype/label_type/label_type.json:25
+#: label_maker/label_maker/doctype/label_type/label_type.json:18
 msgid "Print Settings"
 msgstr "Spausdinimo nustatymai"
+
+#: label_maker/label_maker/doctype/label_type/label_type.js:65
+msgid "Printer"
+msgstr "Spausdintuvas"
+
+#. Label of the printer_section (Section Break) field in DocType 'Label Type'
+#: label_maker/label_maker/doctype/label_type/label_type.json:121
+msgid "Printer (Zebra Browser Print)"
+msgstr "Spausdintuvas (Zebra Browser Print)"
+
+#. Label of the printer_name (Data) field in DocType 'Label Type'
+#: label_maker/label_maker/doctype/label_type/label_type.json:128
+msgid "Printer Name"
+msgstr "Spausdintuvo pavadinimas"
+
+#. Label of the printer_uid (Data) field in DocType 'Label Type'
+#: label_maker/label_maker/doctype/label_type/label_type.json:140
+msgid "Printer UID"
+msgstr "Spausdintuvo UID"
+
+#: label_maker/label_maker/doctype/label_type/label_type.js:76
+msgid "Printer set"
+msgstr "Spausdintuvas nustatytas"
 
 #. Label of the printing_section (Section Break) field in DocType 'Label Maker
 #. Settings'
@@ -330,37 +434,88 @@ msgstr "Spausdinimo nustatymai"
 msgid "Printing"
 msgstr "Spausdinimas"
 
+#: label_maker/api/stocktake.py:213
+msgid "Recorded difference is zero"
+msgstr "Įrašytas skirtumas yra nulis"
+
 #. Label of the rule (Code) field in DocType 'Barcode Rule'
 #: label_maker/label_maker/doctype/barcode_rule/barcode_rule.json:13
 msgid "Regex Rule"
 msgstr "Regex taisyklė"
 
-#. Description of the 'Default Warehouse' (Link) field in DocType 'Label Maker
-#. Settings'
-#: label_maker/label_maker/doctype/label_maker_settings/label_maker_settings.json:77
-msgid "Specific warehouse used for stock level display in the item list."
-msgstr "Konkretaus sandėlio naudojimas atsargų lygio rodymui prekių sąraše."
+#: label_maker/label_maker/doctype/label_type/label_type.js:78
+msgid "Select Printer"
+msgstr "Pasirinkite spausdintuvą"
 
-#: label_maker/api/settings.py:72
+#: label_maker/api/stocktake.py:168
+msgid "Select at least one Stock Check Log row."
+msgstr "Pasirinkite bent vieną atsargų patikros žurnalo eilutę."
+
+#: label_maker/label_maker/doctype/stock_check_log/stock_check_log_list.js:13
+msgid "Select the Stock Check Log rows you want to reconcile."
+msgstr "Pasirinkite atsargų patikros žurnalo eilutes, kurias norite suderinti."
+
+#. Label of the selling_price_list (Link) field in DocType 'Label Maker
+#. Settings'
+#: label_maker/label_maker/doctype/label_maker_settings/label_maker_settings.json:26
+msgid "Selling Price List"
+msgstr "Pardavimo kainoraštis"
+
+#: label_maker/api/stocktake.py:241
+msgid "Serial/batch items must be reconciled manually"
+msgstr "Serijos/partijos prekės turi būti suderintos rankiniu būdu"
+
+#: label_maker/api/stocktake.py:173
+msgid "Set a Default Warehouse in Label Maker Settings before generating a reconciliation."
+msgstr "Prieš generuojant suderinimą, nustatykite numatytąjį sandėlį etikečių kūrėjo nustatymuose."
+
+#: label_maker/label_maker/doctype/stock_check_log/stock_check_log_list.js:54
+msgid "Skipped rows:"
+msgstr "Praleistos eilutės:"
+
+#: label_maker/api/speech.py:27
 msgid "Speech value must be a number"
 msgstr "Kalbos vertė turi būti skaičius"
+
+#. Label of the day_number (Int) field in DocType 'Label Maker Settings'
+#: label_maker/label_maker/doctype/label_maker_settings/label_maker_settings.json:92
+msgid "Stock Check Day Number"
+msgstr "Atsargų patikrų dienos numeris"
 
 #. Name of a DocType
 #: label_maker/label_maker/doctype/stock_check_log/stock_check_log.json:3
 msgid "Stock Check Log"
 msgstr "Atsargų patikros žurnalas"
 
+#: label_maker/label_maker/doctype/stock_check_log/stock_check_log.py:12
+#: label_maker/label_maker/doctype/stock_check_log/stock_check_log.py:18
+msgid "Stock Check Log entries are immutable."
+msgstr "Atsargų patikros žurnalo įrašai yra nepakeičiami."
+
+#: label_maker/api/stocktake.py:194
+msgid "Stock Check Log row not found"
+msgstr "Atsargų patikros žurnalo eilutė nerasta"
+
 #. Name of a report
 #: label_maker/label_maker/report/stock_check_status/stock_check_status.json:19
 msgid "Stock Check Status"
 msgstr "Atsargų patikros būsena"
 
-#: label_maker/label_maker/report/stock_check_status/stock_check_status.py:40
+#. Name of a role
+#: label_maker/label_maker/doctype/stock_check_log/stock_check_log.json:83
+msgid "Stock Manager"
+msgstr "Atsargų vadybininkas"
+
+#: label_maker/label_maker/report/stock_check_status/stock_check_status.py:42
 msgid "Stock Qty"
 msgstr "Atsargų kiekis"
 
+#: label_maker/label_maker/doctype/stock_check_log/stock_check_log_list.js:58
+msgid "Stock Reconciliation"
+msgstr "Atsargų suderinimas"
+
 #. Description of the 'System Qty' (Float) field in DocType 'Stock Check Log'
-#: label_maker/label_maker/doctype/stock_check_log/stock_check_log.json:40
+#: label_maker/label_maker/doctype/stock_check_log/stock_check_log.json:41
 msgid "Stock quantity at the time of check"
 msgstr "Atsargų kiekis patikros metu"
 
@@ -368,95 +523,125 @@ msgstr "Atsargų kiekis patikros metu"
 msgid "Syntax error in {0}: {1}"
 msgstr "Sintaksės klaida {0}: {1}"
 
+#. Name of a role
+#: label_maker/label_maker/doctype/barcode_rule/barcode_rule.json:21
+#: label_maker/label_maker/doctype/label_maker_settings/label_maker_settings.json:101
+#: label_maker/label_maker/doctype/label_type/label_type.json:148
+#: label_maker/label_maker/doctype/stock_check_log/stock_check_log.json:79
+msgid "System Manager"
+msgstr "Sistemos administratorius"
 
 #. Label of the system_qty (Float) field in DocType 'Stock Check Log'
-#: label_maker/label_maker/doctype/stock_check_log/stock_check_log.json:38
+#: label_maker/label_maker/doctype/stock_check_log/stock_check_log.json:39
 msgid "System Qty"
 msgstr "Sistemos kiekis"
 
+#: label_maker/api/stocktake.py:265
+msgid "Target quantity would be negative ({0} + {1})"
+msgstr "Tikslinis kiekis būtų neigiamas ({0} + {1})"
+
+#: label_maker/api/stocktake.py:277
+msgid "Target quantity {0} is not a whole number for UOM {1}"
+msgstr "Tikslinis kiekis {0} nėra sveikasis skaičius matavimo vienetui {1}"
+
+#: label_maker/api/labels.py:273
+msgid "Template render error in Label Type '{0}': {1}"
+msgstr "Šablono pateikimo klaida etiketės tipui '{0}': {1}"
+
 #. Label of the tts_section (Section Break) field in DocType 'Label Maker
 #. Settings'
-#: label_maker/label_maker/doctype/label_maker_settings/label_maker_settings.json:37
+#: label_maker/label_maker/doctype/label_maker_settings/label_maker_settings.json:59
 msgid "Text-to-Speech"
 msgstr "Tekstas į kalbą"
 
-#. Label of the type (Select) field in DocType 'Barcode Rule'
-#: label_maker/label_maker/doctype/barcode_rule/barcode_rule.json:21
-msgid "Type"
-msgstr "Tipas"
-
 #. Description of the 'WebSocket Address' (Data) field in DocType 'Label Maker
 #. Settings'
-#: label_maker/label_maker/doctype/label_maker_settings/label_maker_settings.json:33
-msgid "URL of the WebSocket server that relays barcode scanner and scale readings. Expected message format: <code>BARCODE:&lt;value&gt;</code> or <code>WEIGHT:&lt;grams&gt;</code>. Example: <code>ws://192.168.1.10:8765</code>"
-msgstr "Brūkšninių kodų skaitytuvo ir svarstyklių skaitymų perdavimo WebSocket serverio URL. Tikimasi, kad pranešimo formatas bus: <code>BARCODE:&lt;value&gt;</code> arba <code>WEIGHT:&lt;grams&gt;</code>. Pavyzdys: <code>ws://192.168.1.10:8765</code>"
+#: label_maker/label_maker/doctype/label_maker_settings/label_maker_settings.json:55
+msgid "URL of the WebSocket server that relays barcode scanner and scale readings. Expected message format: <code>BARCODE:&lt;value&gt;</code> or <code>WEIGHT:&lt;grams&gt;</code>. Example: <code>ws://localhost:3001</code>"
+msgstr "Brūkšninių kodų skaitytuvo ir svarstyklių skaitymų perdavimo WebSocket serverio URL. Tikimasi, kad pranešimo formatas bus: <code>BARCODE:&lt;value&gt;</code> arba <code>WEIGHT:&lt;grams&gt;</code>. Pavyzdys: <code>ws://localhost:3001</code>"
 
-#: label_maker/api/settings.py:67
+#: label_maker/api/speech.py:22
 msgid "Unsupported speech phrase type"
 msgstr "Nepalaikomas kalbos frazės tipas"
 
 #. Description of the 'Regex Rule' (Code) field in DocType 'Barcode Rule'
-#: label_maker/label_maker/doctype/barcode_rule/barcode_rule.json:17
-msgid "Use named groups Code and Quantity to extract the item code and weight in grams. Supported groups: Code, Quantity, Amount, Prefix, Suffix, Control."
-msgstr ""
+#: label_maker/label_maker/doctype/barcode_rule/barcode_rule.json:16
+msgid "Use named groups Code and Quantity to extract the item code and weight in grams. Supported groups: Code, Quantity, Amount, Prefix, Suffix, Control. Example: ^(?&lt;Prefix&gt;25)(?&lt;Code&gt;[0-9]{5})(?&lt;Quantity&gt;[0-9]{5})(?&lt;Control&gt;[0-9]{1})$"
+msgstr "Naudokite pavadintas grupes Code ir Quantity, kad išgautumėte prekės kodą ir svorį gramais. Palaikomos grupės: Code, Quantity, Amount, Prefix, Suffix, Control. Pavyzdys: ^(?&lt;Prefix&gt;25)(?&lt;Code&gt;[0-9]{5})(?&lt;Quantity&gt;[0-9]{5})(?&lt;Control&gt;[0-9]{1})$"
 
 #. Description of the 'Default Warehouse Group' (Link) field in DocType 'Label
 #. Maker Settings'
-#: label_maker/label_maker/doctype/label_maker_settings/label_maker_settings.json:70
-msgid "Warehouse group used to filter stock level lookups."
-msgstr "Sandėlių grupė, naudojama atsargų lygio paieškai filtruoti."
+#: label_maker/label_maker/doctype/label_maker_settings/label_maker_settings.json:81
+msgid "Warehouse group assigned to reorder levels created from the app."
+msgstr "Sandelio grupė, priskirta užsakymo lygiams, sukurtiems iš programos."
+
+#. Description of the 'Default Warehouse' (Link) field in DocType 'Label Maker
+#. Settings'
+#: label_maker/label_maker/doctype/label_maker_settings/label_maker_settings.json:88
+msgid "Warehouse used for stock level lookups and for reorder levels created from the app."
+msgstr "Sandelis, naudojamas atsargų lygių paieškoms ir užsakymo lygiams, sukurtiems iš programos."
+
+#: label_maker/api/stocktake.py:180
+msgid "Warehouse {0} does not exist."
+msgstr "Sandelis {0} neegzistuoja."
+
+#: label_maker/api/stocktake.py:182
+msgid "Warehouse {0} is a group warehouse."
+msgstr "Sandelis {0} yra grupės sandelis."
 
 #. Label of the ws_address (Data) field in DocType 'Label Maker Settings'
-#: label_maker/label_maker/doctype/label_maker_settings/label_maker_settings.json:31
+#: label_maker/label_maker/doctype/label_maker_settings/label_maker_settings.json:53
 msgid "WebSocket Address"
 msgstr "WebSocket adresas"
 
 #. Label of the weighted (Check) field in DocType 'Label Type'
-#: label_maker/label_maker/doctype/label_type/label_type.json:39
+#: label_maker/label_maker/doctype/label_type/label_type.json:32
 msgid "Weighted"
 msgstr "Svorinė"
 
 #. Label of the width (Float) field in DocType 'Label Type'
-#: label_maker/label_maker/doctype/label_type/label_type.json:62
+#: label_maker/label_maker/doctype/label_type/label_type.json:55
 msgid "Width (mm)"
 msgstr "Plotis (mm)"
 
-#: label_maker/label_maker/report/stock_check_status/stock_check_status.py:153
-#: label_maker/label_maker/report/stock_check_status/stock_check_status.py:162
+#: label_maker/label_maker/report/stock_check_status/stock_check_status.py:156
+#: label_maker/label_maker/report/stock_check_status/stock_check_status.py:165
 msgid "Yes"
 msgstr "Taip"
-
-#: label_maker/api/settings.py:29
-msgid "You must be logged in to access settings"
-msgstr "Norint pasiekti nustatymus, turite prisijungti"
-
-#: label_maker/api/settings.py:64
-msgid "You must be logged in to use text-to-speech"
-msgstr "Norint naudoti teksto į kalbą funkciją, turite prisijungti"
-
-#: label_maker/api/stocktake.py:40
-msgid "You must have the role Label Maker User to perform stock checks"
-msgstr "Norint atlikti atsargų patikras, turite turėti etikečių kūrėjo vartotojo vaidmenį"
 
 #. Label of the zpl_template_section (Section Break) field in DocType 'Label
 #. Type'
 #. Label of the zpl_template (Code) field in DocType 'Label Type'
-#: label_maker/label_maker/doctype/label_type/label_type.json:113
+#: label_maker/label_maker/doctype/label_type/label_type.json:106
 msgid "ZPL Template"
 msgstr "ZPL šablonas"
 
+#. Description of the 'Printer (Zebra Browser Print)' (Section Break) field in
+#. DocType 'Label Type'
+#: label_maker/label_maker/doctype/label_type/label_type.json:124
+msgid "ZPL labels are sent silently through <b>Zebra Browser Print</b>, a small local agent each workstation must run. Use the <b>Detect Printers</b> button in this form's menu to fill these fields from the printers visible on this computer."
+msgstr "ZPL etiketės siunčiamos tyliai per <b>Zebra Browser Print</b>, vietinį agentą, kurį turi paleisti kiekviena darbo vieta. Naudokite šios formos meniu mygtuką <b>Aptikti spausdintuvus</b>, kad užpildytumėte šiuos laukus iš šio kompiuterio matomų spausdintuvų."
+
+#: label_maker/label_maker/doctype/label_type/label_type.js:84
+msgid "Zebra Browser Print not reachable"
+msgstr "Zebra Browser Print nepasiekiamas"
+
 #. Option for the 'Print Format' (Select) field in DocType 'Label Type'
-#: label_maker/label_maker/doctype/label_type/label_type.json:32
+#: label_maker/label_maker/doctype/label_type/label_type.json:25
 msgid "html"
 msgstr "html"
 
 #. Description of the 'Print Format' (Select) field in DocType 'Label Type'
-#: label_maker/label_maker/doctype/label_type/label_type.json:35
-msgid "html: renders the HTML template in a browser print dialog. zpl: sends raw ZPL commands to a label printer."
-msgstr "html: pateikia HTML šabloną naršyklės spausdinimo dialoge. zpl: siunčia raw ZPL komandas į etikečių spausdintuvą."
+#: label_maker/label_maker/doctype/label_type/label_type.json:28
+msgid "html: renders the HTML template in a browser print dialog. zpl: sends raw ZPL commands to a label printer through Zebra Browser Print."
+msgstr "html: atvaizduoja HTML šabloną naršyklės spausdinimo dialoge. zpl: siunčia neapdorotus ZPL komandas į etiketės spausdintuvą per Zebra Browser Print."
 
 #. Option for the 'Print Format' (Select) field in DocType 'Label Type'
-#: label_maker/label_maker/doctype/label_type/label_type.json:32
+#: label_maker/label_maker/doctype/label_type/label_type.json:25
 msgid "zpl"
 msgstr "zpl"
+
+#: label_maker/api/stocktake.py:298
+msgid "{0}: {1}"
+msgstr "{0}: {1}"
 

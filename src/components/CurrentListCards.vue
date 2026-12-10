@@ -45,7 +45,7 @@
 						$t("weighted_item")
 					}}</span>
 					<span v-if="item.standard_rate >= 0 && item.weight" class="font-semibold">
-						{{ item.stock_uom }} {{ $t("rate") }}:
+						{{ item.uom || item.stock_uom }} {{ $t("rate") }}:
 						{{ (item.standard_rate || 0).toFixed(2) }}</span
 					>
 					<span

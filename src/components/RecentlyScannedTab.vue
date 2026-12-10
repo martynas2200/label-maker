@@ -64,7 +64,9 @@
 							>
 						</td>
 						<td class="px-4 py-3 font-medium text-gray-900">{{ item.item_name }}</td>
-						<td class="px-4 py-3 text-gray-600">{{ item.stock_uom }}</td>
+						<td class="px-4 py-3 text-gray-600">
+							{{ item.uom || item.stock_uom }}
+						</td>
 						<td class="px-4 py-3 text-right font-semibold text-gray-900">
 							€{{ (item.standard_rate || 0).toFixed(2) }}
 						</td>

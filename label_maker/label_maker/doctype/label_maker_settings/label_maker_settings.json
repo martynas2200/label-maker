@@ -19,7 +19,29 @@
       "label": "Default Label Type",
       "fieldtype": "Link",
       "options": "Label Type",
-      "description": "Label Type used when printing from the main list. Must be configured before printing."
+      "description": "Label Type used when printing from the main list."
+    },
+    {
+      "fieldname": "selling_price_list",
+      "label": "Selling Price List",
+      "fieldtype": "Link",
+      "options": "Price List",
+      "filters": {
+        "selling": 1
+      },
+      "description": "Price List used to look up selling prices for items and labels. When blank, the first valid selling price found is used."
+    },
+    {
+      "fieldname": "label_options_section",
+      "label": "Label Options",
+      "fieldtype": "Section Break",
+      "description": "Per-label-type extras. Add one row per named option (e.g. 'Add package fee'); the print dialog renders a checkbox for each, and the selected values are exposed to the Label Type template as option_1, option_2, … (row order) and by name via options (e.g. options['Add package fee'])."
+    },
+    {
+      "fieldname": "label_options",
+      "label": "Label Options",
+      "fieldtype": "Table",
+      "options": "Label Option"
     },
     {
       "fieldname": "hardware_section",
@@ -30,7 +52,7 @@
       "fieldname": "ws_address",
       "label": "WebSocket Address",
       "fieldtype": "Data",
-      "description": "URL of the WebSocket server that relays barcode scanner and scale readings. Expected message format: <code>BARCODE:&lt;value&gt;</code> or <code>WEIGHT:&lt;grams&gt;</code>. Example: <code>ws://192.168.1.10:8765</code>"
+      "description": "URL of the WebSocket server that relays barcode scanner and scale readings. Expected message format: <code>BARCODE:&lt;value&gt;</code> or <code>WEIGHT:&lt;grams&gt;</code>. Example: <code>ws://localhost:3001</code>"
     },
     {
       "fieldname": "tts_section",
@@ -49,17 +71,6 @@
       "fieldtype": "Section Break"
     },
     {
-      "fieldname": "package_item",
-      "label": "Packaging Bag Item",
-      "fieldtype": "Link",
-      "options": "Item",
-      "description": "Item charged for single-use packaging bags on weighted labels (e.g. a plastic bag fee). When selected, the bag fee is added to the printed label total."
-    },
-    {
-      "fieldname": "col_break_inventory",
-      "fieldtype": "Column Break"
-    },
-    {
       "fieldname": "default_warehouse_group",
       "label": "Default Warehouse Group",
       "fieldtype": "Link",
@@ -67,14 +78,22 @@
       "filters": {
         "is_group": 1
       },
-      "description": "Warehouse group used to filter stock level lookups."
+      "description": "Warehouse group assigned to reorder levels created from the app."
     },
     {
       "fieldname": "default_warehouse",
       "label": "Default Warehouse",
       "fieldtype": "Link",
       "options": "Warehouse",
-      "description": "Specific warehouse used for stock level display in the item list."
+      "description": "Warehouse used for stock level lookups and for reorder levels created from the app."
+    },
+    {
+      "fieldname": "day_number",
+      "label": "Stock Check Day Number",
+      "fieldtype": "Int",
+      "default": "14",
+      "non_negative": 1,
+      "description": "How many days back a saved stock check still counts as the item's last check when scanning in Stock Taking."
     }
   ],
   "permissions": [

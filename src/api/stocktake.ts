@@ -17,14 +17,12 @@ export function getStockTakeService() {
 
   return {
     saveCheck: (item_code: string, actual_qty: number, params?: {
-      item_name?: string
       barcode?: string
       system_qty?: number
     }) =>
       api.call('label_maker.api.stocktake.save_stock_check', {
         item_code,
         actual_qty,
-        ...(params?.item_name ? { item_name: params.item_name } : {}),
         ...(params?.barcode ? { barcode: params.barcode } : {}),
         ...(params?.system_qty !== undefined ? { system_qty: params.system_qty } : {}),
       }),

@@ -7,6 +7,26 @@
 						<label class="block text-sm text-gray-600 mb-1">{{ $t("name") }}</label>
 						<Input :value="item.item_name" readonly />
 					</div>
+					<div v-if="labelTypeOptions.length > 1" class="col-span-12">
+						<label class="block text-sm text-gray-600 mb-1">{{
+							$t("label_type")
+						}}</label>
+						<Select
+							v-model="selectedLabelType"
+							:options="labelTypeOptions"
+							:placeholder="$t('label_type')"
+							variant="outline"
+							class="w-full"
+						/>
+					</div>
+					<div
+						v-else-if="!labelTypesLoading && !labelTypeOptions.length"
+						class="col-span-12"
+					>
+						<p class="text-sm text-red-600">
+							{{ $t("no_weighted_label_types") }}
+						</p>
+					</div>
 					<div class="col-span-6 sm:col-span-4">
 						<label
 							class="block text-sm mb-1 transition-colors"
@@ -38,7 +58,7 @@
 					</div>
 					<div class="col-span-6 sm:col-span-4">
 						<label class="block text-sm text-gray-600 mb-1"
-							>{{ $t("price_per") }} {{ item.stock_uom }}</label
+							>{{ $t("price_per") }} {{ item.uom || item.stock_uom }}</label
 						>
 						<Input v-model="pricePerKg" type="number" step="0.01" disabled="true" />
 					</div>
@@ -59,19 +79,11 @@
 							<Input v-model="expiryDate" type="date" />
 						</div>
 						<Checkbox
+							v-for="name in labelOptionNames"
+							:key="name"
 							class="mt-2"
-							v-model="addManufacturer"
-							:label="
-								$t('add_manufacturer') +
-								' ' +
-								(item.default_item_manufacturer || '')
-							"
-							v-if="item.default_item_manufacturer"
-						/>
-						<Checkbox
-							class="mt-2"
-							v-model="addPackageFee"
-							:label="$t('add_package_fee')"
+							v-model="optionValues[name]"
+							:label="name"
 						/>
 					</div>
 					<div class="col-span-12 sm:col-span-6">
@@ -91,8 +103,7 @@
 								>⌫</Button
 							>
 						</div>
-						<!-- Scale indicator -->
-						<div class="grid items-center gap-2 text-sm my-2">
+						<div v-if="scaleConfigured" class="grid items-center gap-2 text-sm my-2">
 							<span
 								class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full font-medium"
 								:class="
@@ -134,16 +145,17 @@
 </template>
 
 <script>
-import { Dialog, Input, Button, Checkbox } from "frappe-ui";
+import { Dialog, Input, Button, Checkbox, Select } from "frappe-ui";
 import { ref, computed, watch, onMounted } from "vue";
 import { useI18n } from "vue-i18n";
 import { getSettingsService } from "../api/settings";
-import { LabelGenerator } from "./../helpers/labelGenerator";
+import { getLabelService } from "../api/labels";
+import { TemplatedLabelPrinter } from "./../helpers/labelGenerator";
 import { toast } from "./../helpers/toast";
 import { useScaleWeight } from "../composables/useScaleWeight";
 export default {
 	name: "WeightLabelModal",
-	components: { Dialog, Input, Button, Checkbox },
+	components: { Dialog, Input, Button, Checkbox, Select },
 	props: {
 		modelValue: { type: Boolean, default: false },
 		item: { type: Object, required: true },
@@ -151,7 +163,7 @@ export default {
 	emits: ["update:modelValue", "printed"],
 	setup(props, { emit }) {
 		const settings = getSettingsService();
-		const { t } = useI18n();
+		const { t, te } = useI18n();
 		console.log("WeightLabelModal setup - initial modelValue:", props.modelValue);
 		console.log("WeightLabelModal setup - item:", props.item);
 
@@ -167,10 +179,72 @@ export default {
 		});
 		const weight = ref(""); // grams
 		const expiryDate = ref("");
-		const addManufacturer = ref(false);
-		const addPackageFee = ref(true);
 		const printing = ref(false);
 		const pricePerKg = ref(props.item.standard_rate || 0);
+
+		// Weighted label types fetched from settings
+		const labelTypes = ref([]);
+		const selectedLabelType = ref("");
+		const labelTypesLoading = ref(false);
+		// Named label options come from settings; the checkbox values come from the form
+		const labelOptions = ref([]);
+		const optionValues = ref({});
+		const scaleConfigured = ref(false);
+
+		const weightedLabelTypes = computed(() =>
+			(labelTypes.value || []).filter((lt) => Number(lt.weighted) === 1)
+		);
+
+		const labelTypeOptions = computed(() =>
+			weightedLabelTypes.value.map((lt) => ({
+				label: lt.label_name || lt.name,
+				value: lt.name,
+			}))
+		);
+
+		const labelOptionNames = computed(() =>
+			(labelOptions.value || [])
+				.filter((o) => o.label_type === selectedLabelType.value && o.option_name)
+				.map((o) => o.option_name)
+		);
+
+		function resetOptionValues() {
+			const next = {};
+			for (const name of labelOptionNames.value) next[name] = false;
+			optionValues.value = next;
+		}
+
+		watch(labelOptionNames, resetOptionValues, { immediate: true });
+
+		async function loadLabelTypes() {
+			labelTypesLoading.value = true;
+			try {
+				const [cfg, types] = await Promise.all([
+					settings.get().catch(() => ({})),
+					getLabelService().getLabelTypes(),
+				]);
+				labelTypes.value = Array.isArray(types) ? types : [];
+				labelOptions.value = Array.isArray(cfg?.label_options) ? cfg.label_options : [];
+				scaleConfigured.value = Boolean(String(cfg?.ws_address || "").trim());
+
+				const names = weightedLabelTypes.value.map((lt) => lt.name);
+				const preferred = cfg?.default_label_type;
+				if (preferred && names.includes(preferred)) {
+					selectedLabelType.value = preferred;
+				} else if (!names.includes(selectedLabelType.value)) {
+					selectedLabelType.value = names[0] || "";
+				}
+			} catch (e) {
+				console.error("Failed to load label types:", e);
+				toast({
+					title: t("print_failed"),
+					text: String(e?.message || e),
+					variant: "warning",
+				});
+			} finally {
+				labelTypesLoading.value = false;
+			}
+		}
 
 		// Determine if we need to convert grams to kg based on stock UOM
 		const isKgUom = computed(() => {
@@ -200,14 +274,16 @@ export default {
 				return base;
 			}
 		});
-		const canPrint = computed(() => quantity.value > 0);
+		const canPrint = computed(() => quantity.value > 0 && !!selectedLabelType.value);
 
 		const totalPrice = computed(() => {
 			return quantity.value * Number(pricePerKg.value || 0);
 		});
 
 		// Scale integration — listens for weight events only while the modal is open
-		const { scaleWeight } = useScaleWeight(open);
+		// and a WebSocket/scale address is configured
+		const scaleListening = computed(() => open.value && scaleConfigured.value);
+		const { scaleWeight } = useScaleWeight(scaleListening);
 		const scaleReceivedWeight = ref(false);
 		const scaleDisabled = ref(false);
 
@@ -242,26 +318,30 @@ export default {
 		async function print() {
 			try {
 				printing.value = true;
-				const cfg = await settings.get();
-				// if (!cfg?.default_label_type) throw new Error("Default label type not configured");
-				// await labels.printPackagedLabel({
-				//   item_code: props.item.item_code,
-				//   label_type: cfg.default_label_type,
-				//   weight_g: Number(weight.value || 0),
-				//   expiry_date: expiryDate.value || undefined,
-				//   add_manufacturer: addManufacturer.value || false,
-				//   add_package_fee: addPackageFee.value || false,
-				// })
-				const item_to_print = {
-					// item_code: props.item.item_code,
-					...props.item,
+
+				let labelType = weightedLabelTypes.value.find(
+					(lt) => lt.name === selectedLabelType.value
+				);
+				if (!labelType) {
+					// Selection may be stale (e.g. types changed) — reload once
+					await loadLabelTypes();
+					labelType = weightedLabelTypes.value.find(
+						(lt) => lt.name === selectedLabelType.value
+					);
+				}
+				if (!labelType) throw new Error(t("label_type_not_found"));
+
+				const extraContext = {
 					total_price: totalPrice.value,
 					weight: quantity.value,
-					expiry_date: expiryDate.value || undefined,
-					add_manufacturer: addManufacturer.value || false,
-					add_package_fee: addPackageFee.value || false,
+					expiry_date: expiryDate.value || null,
+					options: Object.fromEntries(
+						labelOptionNames.value.map((name) => [name, !!optionValues.value[name]])
+					),
 				};
-				new LabelGenerator([item_to_print], "normal", cfg);
+
+				const printer = new TemplatedLabelPrinter(labelType, [props.item], [extraContext]);
+				await printer.print();
 
 				toast({ title: t("label_sent_to_printer"), variant: "success" });
 				emit("printed", { item_code: props.item.item_code });
@@ -286,10 +366,10 @@ export default {
 					weight.value = "";
 					expiryDate.value = "";
 					pricePerKg.value = props.item?.standard_rate || 0;
-					addManufacturer.value = false;
-					addPackageFee.value = true;
 					scaleReceivedWeight.value = false;
 					scaleDisabled.value = false;
+					resetOptionValues();
+					void loadLabelTypes();
 					console.log("open is true - form reset, item:", props.item);
 				}
 			},
@@ -319,14 +399,21 @@ export default {
 
 		return {
 			open,
+			labelTypes,
+			selectedLabelType,
+			labelTypesLoading,
+			weightedLabelTypes,
+			labelTypeOptions,
+			labelOptionNames,
+			optionValues,
+			scaleConfigured,
+			loadLabelTypes,
 			scaleWeight,
 			scaleActive,
 			scaleReceivedWeight,
 			scaleDisabled,
 			weight,
 			expiryDate,
-			addManufacturer,
-			addPackageFee,
 			printing,
 			settings,
 			canPrint,

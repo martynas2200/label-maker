@@ -1,11 +1,10 @@
-# Copyright (c) 2026, Martynas Miliauskas and contributors
-# For license information, please see license.txt
-
 from datetime import datetime, timedelta
 from typing import Any
 
 import frappe
 from frappe import _
+
+from label_maker.utils.settings import LabelMakerSettings
 
 
 def execute(filters: dict[str, Any] | None = None) -> tuple[list, list]:
@@ -100,15 +99,16 @@ def get_data(filters: dict[str, Any] | None = None) -> list[list]:
 
 	item_codes = [i["name"] for i in items]
 
-	# Get stock quantities from Bin
+	warehouse = LabelMakerSettings.default_warehouse()
+	bin_condition = "AND warehouse = %(warehouse)s" if warehouse else ""
 	bin_data = frappe.db.sql(
-		"""
+		f"""
 		SELECT item_code, SUM(actual_qty) as stock_qty
 		FROM `tabBin`
-		WHERE item_code IN %s
+		WHERE item_code IN %(item_codes)s {bin_condition}
 		GROUP BY item_code
 		""",
-		(item_codes,),
+		{"item_codes": item_codes, "warehouse": warehouse},
 		as_dict=1,
 	)
 	stock_map: dict[str, float] = {b["item_code"]: b["stock_qty"] for b in bin_data}

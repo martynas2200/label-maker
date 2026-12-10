@@ -15,9 +15,8 @@ def synthesize_speech(
 	value: int | float,
 	language: str = "en",
 ) -> dict[str, str]:
-	"""Generate localized speech audio without exposing the Google TTS key."""
-	if not frappe.session.user or frappe.session.user == "Guest":
-		frappe.throw(_("You must be logged in to use text-to-speech"), frappe.PermissionError)
+	"""Generate localised speech audio."""
+	frappe.only_for("Label Maker User", message=True)
 
 	if phrase_type not in {"quantity", "price"}:
 		frappe.throw(_("Unsupported speech phrase type"))

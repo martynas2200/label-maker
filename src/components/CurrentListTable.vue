@@ -70,7 +70,9 @@
 									>{{ item.item_code }}</code
 								>
 							</td>
-							<td class="px-4 py-3 text-gray-600">{{ item.stock_uom }}</td>
+							<td class="px-4 py-3 text-gray-600">
+								{{ item.uom || item.stock_uom }}
+							</td>
 							<td class="px-4 py-3 text-right">
 								<span
 									class="bg-blue-50 font-normal font-weight-bold px-2 py-1 rounded text-lg"

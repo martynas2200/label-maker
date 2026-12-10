@@ -1,0 +1,18 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Label Maker VERSION\n"
+"Report-Msgid-Bugs-To: labels@ekranas.info\n"
+"POT-Creation-Date: 2026-12-09 17:42+0018\n"
+"PO-Revision-Date: 2026-12-09 20:10+0000\n"
+"Last-Translator: Auto-generated <>\n"
+"Language: es\n"
+"Language-Team: Spanish\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.16.0\n"
+
+#: index.html:6 label_maker/www/labels.html:6
+msgid "Labels"
+msgstr "Etiquetas"

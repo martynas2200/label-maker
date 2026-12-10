@@ -1,9 +1,17 @@
 import { getApi } from './api'
 
+export type LabelOption = {
+  label_type: string
+  option_name: string
+}
+
 export type AppSettings = {
   default_label_type?: string
+  selling_price_list?: string
   ws_address?: string
-  package_item?: string
+  label_options?: LabelOption[]
+  default_warehouse_group?: string
+  default_warehouse?: string
 }
 
 /**

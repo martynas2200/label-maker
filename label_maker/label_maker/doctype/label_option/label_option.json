@@ -1,0 +1,27 @@
+{
+  "doctype": "DocType",
+  "name": "Label Option",
+  "module": "Label Maker",
+  "istable": 1,
+  "custom": 0,
+  "allow_rename": 0,
+  "fields": [
+    {
+      "fieldname": "label_type",
+      "label": "Label Type",
+      "fieldtype": "Link",
+      "options": "Label Type",
+      "reqd": 1,
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "option_name",
+      "label": "Option Name",
+      "fieldtype": "Data",
+      "reqd": 1,
+      "in_list_view": 1,
+      "description": "Human name of the option, e.g. Add package fee. The 1/0 value is supplied by the print form and exposed to templates as option_N (row order) and options['Add package fee']."
+    }
+  ],
+  "permissions": []
+}

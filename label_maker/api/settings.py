@@ -2,10 +2,9 @@
 Settings API endpoints
 """
 
-from typing import Any, Literal
+from typing import Any
 
 import frappe
-from frappe import _
 
 
 @frappe.whitelist()
@@ -22,8 +21,7 @@ def get_settings() -> dict[str, Any]:
 	Raises:
 		frappe.PermissionError: If user is not logged in
 	"""
-	if not frappe.session.user or frappe.session.user == "Guest":
-		frappe.throw(_("You must be logged in to access settings"), frappe.PermissionError)
+	frappe.only_for("Label Maker User", message=True)
 
 	try:
 		# Check cache first
@@ -43,7 +41,7 @@ def get_settings() -> dict[str, Any]:
 		return {
 			"default_label_type": None,
 			"ws_address": None,
-			"package_item": None,
+			"label_options": [],
 		}
 	except Exception as e:
 		frappe.log_error(f"Failed to fetch Label Maker Settings: {e!s}")

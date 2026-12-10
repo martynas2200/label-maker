@@ -20,6 +20,21 @@ div.dropdown-content [data-slot="item-prefix"]:not(:has(> svg)) {
 	z-index: 40;
 }
 
+.PopoverContent {
+	z-index: 40;
+}
+
+.dialog-overlay {
+	z-index: 50;
+}
+
+@media (max-width: 639px) {
+	.app-header button {
+		min-height: 2.25rem;
+		min-width: 2.25rem;
+	}
+}
+
 .item-list {
 	.item {
 		// Base styles for individual items

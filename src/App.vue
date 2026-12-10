@@ -10,15 +10,20 @@
 			v-model:speak-quantity="speakQuantity"
 			v-model:cards-view="cardsView"
 			v-model:stock-taking-mode="stockTakingMode"
+			v-model:label-type="selectedLabelType"
+			:label-types="labelTypes"
+			:label-options="selectedLabelOptions"
+			:label-option-values="labelOptionValues"
 			:current-list-length="currentList.length"
 			:printing="printing"
 			@print="onPrint"
+			@update:label-option-values="onLabelOptionValues"
 			@clear="clearCurrentList"
 			@reconnect="handleReconnect"
 		/>
 
 		<!-- Main Content -->
-		<div class="max-w-7xl py-6 px-6 mx-auto">
+		<div class="max-w-7xl py-4 px-3 mx-auto sm:py-6 sm:px-6">
 			<!-- Stock Taking View -->
 			<StockTakingView
 				v-if="stockTakingMode"
@@ -127,7 +132,7 @@ import { getWebSocketService } from "./api/websocket";
 import { getLabelService } from "./api/labels";
 import { getSettingsService } from "./api/settings";
 import { connectFrappeRealtime, onItemPriceChanged } from "./api/frappeRealtime";
-import { LabelGenerator } from "./helpers/labelGenerator";
+import { TemplatedLabelPrinter } from "./helpers/labelGenerator";
 import { toast } from "./helpers/toast";
 import AppHeader from "./components/AppHeader.vue";
 import BarcodeInput from "./components/BarcodeInput.vue";
@@ -173,6 +178,28 @@ export default {
 			const value = localStorage.getItem(key);
 			return value === null ? defaultValue : value === "true";
 		};
+
+		const LABEL_OPTION_STORAGE_KEY = "labelOptionValues";
+
+		// Persisted as { [labelTypeName]: { [optionName]: boolean } }
+		function readLabelOptionStore() {
+			try {
+				const raw = localStorage.getItem(LABEL_OPTION_STORAGE_KEY);
+				const parsed = raw ? JSON.parse(raw) : {};
+				return parsed && typeof parsed === "object" ? parsed : {};
+			} catch (e) {
+				console.error("Failed to read stored label options:", e);
+				return {};
+			}
+		}
+
+		function writeLabelOptionStore(store) {
+			try {
+				localStorage.setItem(LABEL_OPTION_STORAGE_KEY, JSON.stringify(store));
+			} catch (e) {
+				console.error("Failed to persist label options:", e);
+			}
+		}
 		const storedSpeakPrice = readStoredBoolean("speakPrice", true);
 		const storedSpeakQuantity = readStoredBoolean("speakQuantity", false);
 		const state = reactive({ index: 0 });
@@ -192,6 +219,33 @@ export default {
 		const showInputManually = ref(readStoredBoolean("showInputManually", false));
 		const stockTakingMode = ref(false);
 		const pendingInventoryBarcode = ref("");
+		const labelTypes = ref([]);
+		const selectedLabelType = ref(localStorage.getItem("labelType") || "");
+		const labelOptions = ref([]);
+		const labelOptionValues = ref({});
+		const selectedLabelOptions = computed(() =>
+			(labelOptions.value || [])
+				.filter((o) => o.label_type === selectedLabelType.value && o.option_name)
+				.map((o) => o.option_name)
+		);
+
+		/** Load stored values for the current label type, defaulting to off. */
+		function syncLabelOptionValues() {
+			const saved = readLabelOptionStore()[selectedLabelType.value] || {};
+			const next = {};
+			for (const name of selectedLabelOptions.value) {
+				next[name] = !!saved[name];
+			}
+			labelOptionValues.value = next;
+		}
+
+		function onLabelOptionValues(value) {
+			labelOptionValues.value = { ...(value || {}) };
+			const store = readLabelOptionStore();
+			store[selectedLabelType.value] = labelOptionValues.value;
+			writeLabelOptionStore(store);
+		}
+
 		const weightModalOpen = ref(false);
 		const weightModalItem = ref(null);
 		const itemDetailsModalOpen = ref(false);
@@ -291,6 +345,36 @@ export default {
 			}
 		}
 
+		async function loadLabelTypes(cfg) {
+			try {
+				const settings = cfg ?? (await settingsSvc.get().catch(() => ({})));
+				const types = await labels.getLabelTypes();
+				// Weighted types require the weight modal, so they are not offered here
+				labelTypes.value = (Array.isArray(types) ? types : []).filter(
+					(lt) => Number(lt.weighted) !== 1
+				);
+				labelOptions.value = Array.isArray(settings?.label_options)
+					? settings.label_options
+					: [];
+
+				const names = labelTypes.value.map((lt) => lt.name);
+				if (!names.includes(selectedLabelType.value)) {
+					const preferred = settings?.default_label_type;
+					selectedLabelType.value = names.includes(preferred)
+						? preferred
+						: names[0] || "";
+				}
+				syncLabelOptionValues();
+			} catch (e) {
+				console.error("Failed to load label types:", e);
+			}
+		}
+
+		watch(selectedLabelType, (value) => {
+			if (value) localStorage.setItem("labelType", value);
+			syncLabelOptionValues();
+		});
+
 		async function onPrint() {
 			if (currentList.value.length === 0) {
 				toast({
@@ -303,17 +387,32 @@ export default {
 
 			printing.value = true;
 			try {
-				const settings = await settingsSvc.get().catch(() => ({}));
-				const defaultLabelType = settings?.default_label_type || "normal";
+				let labelType = labelTypes.value.find((lt) => lt.name === selectedLabelType.value);
+				if (!labelType) {
+					await loadLabelTypes();
+					labelType = labelTypes.value.find((lt) => lt.name === selectedLabelType.value);
+				}
+				if (!labelType) throw new Error(t("label_type_not_found"));
 
-				// Option 1: Use backend API with dynamic templates (to be implemented in the future)
-				// const codes = currentList.value.map((i) => i.item_code)
-				// await labels.printLabels(codes, defaultLabelType)
+				// Named options apply to every label in the batch
+				const options = { ...labelOptionValues.value };
+				const extraContexts = selectedLabelOptions.value.length
+					? currentList.value.map(() => ({ options }))
+					: undefined;
 
-				// Option 2: Use frontend old LabelGenerator directly
-				new LabelGenerator(currentList.value, defaultLabelType, settings);
+				const printer = new TemplatedLabelPrinter(
+					labelType,
+					currentList.value,
+					extraContexts
+				);
+				const outcome = await printer.print();
 				toast({
-					title: t("printing_labels", { count: currentList.value.length }),
+					title: `Printing ${currentList.value.length} label${
+						currentList.value.length === 1 ? "" : "s"
+					}`,
+					text: `${t("label_type")}: ${labelType.label_name || labelType.name}${
+						outcome.printerName ? ` → ${outcome.printerName}` : ""
+					}`,
 					variant: "success",
 				});
 
@@ -424,6 +523,7 @@ export default {
 						item_code: message.item_code,
 						item_name: message.item_name || message.item_code,
 						standard_rate: message.standard_rate || 0,
+						uom: message.uom || message.stock_uom || "",
 						stock_uom: message.stock_uom || "",
 						stock_qty: message.stock_qty || 0,
 						disabled: message.disabled || false,
@@ -431,7 +531,9 @@ export default {
 					recentlyModified.value = [
 						updatedItem,
 						...recentlyModified.value.filter(
-							(item) => item.item_code !== message.item_code
+							(item) =>
+								item.item_code !== message.item_code ||
+								(item.uom || item.stock_uom) !== updatedItem.uom
 						),
 					].slice(0, 50);
 					animatedItemCodes.value = [
@@ -440,6 +542,8 @@ export default {
 				});
 
 				const cfg = await settingsSvc.get();
+
+				void loadLabelTypes(cfg);
 
 				// Connect websocket if configured
 				if (cfg?.ws_address) {
@@ -511,6 +615,11 @@ export default {
 			showInputManually,
 			stockTakingMode,
 			pendingInventoryBarcode,
+			labelTypes,
+			selectedLabelType,
+			selectedLabelOptions,
+			labelOptionValues,
+			onLabelOptionValues,
 			weightModalOpen,
 			weightModalItem,
 			showDimEffect,

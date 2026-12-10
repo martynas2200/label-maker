@@ -1,0 +1,62 @@
+[
+ {
+  "columns": 1,
+  "css": ".label {\n  position: relative;\n  background: white;\n  color: black;\n  height: 31.75mm;\n  width: 57.15mm;\n  border: 0.5px solid #ffdfd4;\n  margin: 0;\n  box-sizing: border-box;\n  overflow: hidden;\n}\n\n.item {\n  height: 19mm;\n  overflow: hidden;\n  padding: 4px;\n  font-family: Arial, sans-serif;\n  font-size: initial;\n  line-height: initial;\n}\n\n.barcode-svg {\n    height: 15px;\n    display: block; \n    width: auto;\n}\n\n.barcode {\n    margin-left: 6px;\n    white-space: nowrap;\n    position: absolute;\n    bottom: 0;\n    z-index: 3;\n}\n\n.barcode div {\n  font-size: 10px;\n  font-family: monospace;\n  line-height: 1em;\n}\n\n.barcode p {\n  margin: 0;\n}\n\n.dm {\n  width: 6mm;\n  height: 6mm;\n  transform: rotate(270deg);\n  padding: 3px;\n  fill: black;\n}\n\n.subtext {\n  position: absolute;\n  right: 2px;\n  bottom: 3px;\n  font-family: serif;\n  font-size: 18px;\n  font-weight: 500;\n  z-index: 10;\n  line-height: 1em;\n}\n\n.price {\n  position: absolute;\n  bottom: 21px;\n  font-size: 50px;\n  right: 0;\n  overflow: hidden;\n  object-position: center;\n  margin-right: 3px;\n  line-height: 1em;\n  font-family: \"Book Antiqua\", serif;\n  padding: 0px 10px;\n}\n\n.price-per-unit {\n  color: #777;\n}",
+  "description": "Dymo medium label",
+  "doctype": "Label Type",
+  "height": 31.75,
+  "margin_left": 0.0,
+  "margin_top": 0.0,
+  "name": "Regular",
+  "print_format": "html",
+  "template": "<div class=\"default\">\n  <div class=\"item\">{{ item.item_name | bold }}</div>\n  <div class=\"barcode\">\n   <div class=\"barcode-text\">{{ barcode }}</div>\n  {{  code128_svg(barcode, height=15, module_width=1) }}\n   </div>\n  <div class=\"price\">{{ price }}</div>\n{% set deposit_count = (item.deposit_package_count or 0) | float %}\n{% if deposit_count > 0 %}\n    <div class=\"subtext\">Tara +{{ \"%.2f\" % (0.1 * deposit_count) }}</div>\n{% elif item.stock_uom and \"kg\" in (item.stock_uom | lower) %}\n    <div class=\"subtext\">/ 1 {{ item.stock_uom }}</div>\n{% endif %}\n</div>",
+  "weighted": 0,
+  "width": 57.15,
+  "zpl_template": null
+ },
+ {
+  "columns": 1,
+  "css": ".label {\n  position: relative;\n  background: white;\n  color: black;\n  height: 31.75mm;\n  width: 57.15mm;\n  border: 0.5px solid #ffdfd4;\n  margin: 0;\n  box-sizing: border-box;\n  overflow: hidden;\n}\n\n.item {\n  height: 19mm;\n  overflow: hidden;\n  padding: 4px;\n  font-family: Arial, sans-serif;\n  font-size: initial;\n  line-height: initial;\n}\n\n.barcode-svg {\n    height: 15px;\n    display: block; \n    width: auto;\n}\n\n.barcode {\n    margin-left: 6px;\n    white-space: nowrap;\n    position: absolute;\n    bottom: 0;\n    z-index: 3;\n}\n\n.barcode div {\n  font-size: 10px;\n  font-family: monospace;\n  line-height: 1em;\n}\n\n.barcode p {\n  margin: 0;\n}\n\n.dm {\n  width: 6mm;\n  height: 6mm;\n  transform: rotate(270deg);\n  padding: 3px;\n  fill: black;\n}\n\n.subtext {\n  position: absolute;\n  right: 2px;\n  bottom: 3px;\n  font-family: serif;\n  font-size: 18px;\n  font-weight: 500;\n  z-index: 10;\n  line-height: 1em;\n}\n\n.price {\n  position: absolute;\n  bottom: 21px;\n  font-size: 50px;\n  right: 0;\n  overflow: hidden;\n  object-position: center;\n  margin-right: 3px;\n  line-height: 1em;\n  font-family: \"Book Antiqua\", serif;\n  padding: 0px 10px;\n}\n\n.price-per-unit {\n  color: #777;\n}\n\n/* Inverted colour variant */\n.label {\n  background: #000;\n  color: #fff;\n  border-color: #000;\n}\n.label .item,\n.label .price,\n.label .barcode,\n.label .barcode div,\n.label .barcode-text,\n.label .subtext {\n  color: #fff;\n}\n.label .price-per-unit,\n.label .kg-text,\n.label .weight-text {\n  color: #aaa;\n}\n.barcode-svg rect {\n  fill: #fff;\n}\n.dm svg path {\n  fill: #fff;\n}\n\n\n/* Previous price placeholder (diagonal strike) */\n.label .old-price {\n  position: absolute;\n  left: 5px;\n  bottom: 30px;\n  z-index: 5;\n  font-family: \"Book Antiqua\", serif;\n  font-size: 30px;\n  line-height: 1em;\n  color: #999;\n  text-decoration: none;\n}\n.label .old-price::after {\n  content: \"\";\n  position: absolute;\n  left: -6%;\n  top: 50%;\n  width: 112%;\n  height: 4px;\n  border-radius: 1px;\n  background: #e53935;\n  transform: rotate(-14deg);\n}\n",
+  "description": "Inverted-colour variant of the Regular label (black background, white print)",
+  "doctype": "Label Type",
+  "height": 31.75,
+  "margin_left": 0.0,
+  "margin_top": 0.0,
+  "name": "Regular Discount",
+  "print_format": "html",
+  "template": "<div class=\"default\">\n  <div class=\"item\">{{ item.item_name | bold }}</div>\n  <div class=\"barcode\">\n   <div class=\"barcode-text\">{{ barcode }}</div>\n  {{  code128_svg(barcode, height=15, module_width=1) }}\n   </div>\n  <div class=\"price\">{{ price }}</div>\n{% set previous_price = previous_price|default(item.get('previous_price'), true) %}\n{% if previous_price %}<del class=\"old-price\">{{ \"%.2f\" | format(previous_price | float) }}</del>{% endif %}\n{% set deposit_count = (item.deposit_package_count or 0) | float %}\n{% if deposit_count > 0 %}\n    <div class=\"subtext\">Tara +{{ \"%.2f\" % (0.1 * deposit_count) }}</div>\n{% elif item.stock_uom and \"kg\" in (item.stock_uom | lower) %}\n    <div class=\"subtext\">/ 1 {{ item.stock_uom }}</div>\n{% endif %}\n</div>",
+  "weighted": 0,
+  "width": 57.15,
+  "zpl_template": null
+ },
+ {
+  "columns": 1,
+  "css": ".label {\n  display: grid;\n  grid-template-columns: min-content 1fr;\n  align-items: center;\n  justify-content: space-between;\n  padding: 5px;\n  box-sizing: border-box;\n  writing-mode: vertical-rl;\n  grid-column-gap: 2px;\n  grid-row-gap: 0px;\n  font-family: \"Arial\";\n}\n\n.label .barcode {\n  grid-column: 1;\n  position: static;\n  width: 8mm;\n  height: 8mm;\n  transform: unset;\n}\n\n.label .item {\n  grid-column: span 2;\n  text-align: left;\n  font-size: 11pt;\n  font-size: 10pt;\n  max-width: 60pt;\n  padding: 0px;\n  height: unset;\n}\n\n.label .price {\n  grid-row: 2;\n  grid-column: span 2;\n  text-align: center;\n  justify-self: center;\n  align-self: flex-end;\n  font-size: 16pt;\n  font-weight: bold;\n  line-height: 1em;\n  font-family: \"Book Antiqua\", serif;\n  margin-right: 4px;\n}\n\n.label .price::after {\n  content: \"  €\";\n}\n\n.label .kg-price {\n  grid-column: 2;\n  justify-self: center;\n  align-self: flex-end;\n}\n\n.label .kg-text {\n  grid-column: 2;\n}\n\n.label .kg-text,\n.label .weight-text {\n  justify-self: center;\n  align-self: baseline;\n  color: #999;\n  font-size: 0.8em;\n  line-height: 0.6;\n}\n\n.label .weight-text {\n  grid-column: 1;\n}\n\n.label .weight {\n  grid-column: 1;\n  justify-self: center;\n  align-self: flex-end;\n}\n\n.label .expiry {\n  grid-column: 2;\n  text-align: center;\n  justify-self: center;\n  align-self: center;\n  line-height: 0.9;\n  font-size: 0.8em;\n  color: black;\n}\n\n.label .expiry::before {\n  content: \"Geriausia iki \";\n  color: #444;\n  display: inline;\n  font-family: Arial;\n}\n\n.label .manufacturer,\n.label .description {\n  font-size: 0.7em;\n  grid-column: span 2;\n}\n\n.label .package {\n  grid-column: span 2;\n  grid-row: 3;\n  text-align: center;\n  justify-self: center;\n  align-self: center;\n  margin-right: -5px;\n  margin-left: 5px;\n  color: #444;\n  font-size: 10px;\n  line-height: 0.8em;\n}\n",
+  "description": "Default one for weighted items",
+  "doctype": "Label Type",
+  "height": 31.75,
+  "margin_left": 0.0,
+  "margin_top": 0.0,
+  "name": "Weighted",
+  "print_format": "html",
+  "template": "{% set has_barcode = barcode and barcode|length <= 13 %}\n{% set rate = selling_rate %}\n{% set package_barcode = \"1102\" %}\n{% set package_price = 0.01 %}\n{% if has_barcode and weight is defined and weight is not none and total_price is defined and total_price is not none and rate is not none %}\n<div class=\"item\">{{ item.item_name | bold }}</div>\n<div class=\"price\">{{ \"%.2f\" | format(total_price | float) }}</div>\n<div class=\"weight\">{% if \"kg\" in (stock_uom | lower) %}{{ \"%.3f\" | format(weight | float) }}{% else %}{{ \"%g\" | format(weight | float) }}{% endif %}</div>\n<div class=\"kg-price\">{{ \"%.2f\" | format(rate | float) }}</div>\n<div class=\"weight-text\">{{ stock_uom }}</div>\n<div class=\"kg-text\">€/{{ stock_uom }}</div>\n{# option_1 → packaging-bag fee line #}\n{% if option_1 %}\n<div class=\"package\">+ {{ \"%.2f\" | format(package_price) | replace(\".\", \",\") }} (fas. maišelis)</div>\n{% endif %}\n{% set grams = ((weight | float) * 1000) | round(0) | int %}\n{% set packed = \"2200\" ~ (barcode | string).rjust(13, \"0\") ~ (\"%04d\" | format(grams)) %}\n{# option_1 → prefix the Data Matrix with the GS1 packaging PLU line #}\n{% set dm_payload = ((package_barcode ~ \"\\t1\\n\") if option_1 else \"\") ~ packed ~ \"\\t1\\n\\r\" %}\n<div class=\"barcode dm\">{{ datamatrix_svg(dm_payload) }}</div>\n{% if expiry_date %}<div class=\"expiry\">{{ (expiry_date | string)[5:10] }}</div>{% endif %}\n{# option_2 → item's default manufacturer #}\n{% if option_2 and item.default_item_manufacturer %}<div class=\"manufacturer\">{{ item.default_item_manufacturer }}</div>{% endif %}\n{% endif %}\n",
+  "weighted": 1,
+  "width": 57.15,
+  "zpl_template": null
+ },
+ {
+  "columns": 2,
+  "css": "@page { margin: 0; }\n\nbody {\n  padding: 5mm;\n  background: #fff;\n}\n\n.label {\n  position: relative;\n  width: 100mm;\n  height: 95mm;\n  background: #fff;\n  color: #000;\n  box-sizing: border-box;\n  border: 0.4mm solid #d1d5db;\n  overflow: hidden;\n  font-family: Arial, sans-serif;\n  page-break-inside: avoid;\n  break-inside: avoid;\n}\n\n.label .item {\n  position: absolute;\n  top: 5mm;\n  left: 7mm;\n  right: 7mm;\n  max-height: 34mm;\n  overflow: hidden;\n  font-size: 30px;\n  line-height: 1.12;\n}\n\n.label .price {\n  position: absolute;\n  right: 7mm;\n  bottom: 26mm;\n  font-size: 90px;\n  line-height: 0.9;\n  font-family: \"Book Antiqua\", serif;\n}\n\n.label .price::after {\n  content: \" €\";\n  font-size: 0.45em;\n}\n\n.label .barcode {\n  position: absolute;\n  left: 7mm;\n  bottom: 6mm;\n}\n\n.label .barcode .barcode-text {\n  font-family: monospace;\n  font-size: 14px;\n  line-height: 1;\n  margin-top: 1mm;\n}\n\n.label .barcode svg {\n  display: block;\n  width: 10mm;\n  height: 10mm;\n}\n\n.label .subtext {\n  position: absolute;\n  right: 7mm;\n  bottom: 7mm;\n  font-family: serif;\n  font-size: 28px;\n  font-weight: 500;\n  line-height: 1;\n}\n",
+  "description": "Large 100 x 95 mm label, 2 columns x 3 rows per A4 sheet (6 labels), Data Matrix code",
+  "doctype": "Label Type",
+  "height": 95.0,
+  "margin_left": 0.0,
+  "margin_top": 0.0,
+  "name": "Regular Big A4",
+  "print_format": "html",
+  "template": "<div class=\"default\">\n  <div class=\"item\">{{ item.item_name | bold }}</div>\n  <div class=\"barcode dm\">\n    {{ datamatrix_svg(barcode) }}\n    <div class=\"barcode-text\">{{ barcode }}</div>\n  </div>\n  <div class=\"price\">{{ price }}</div>\n{% set deposit_count = (item.deposit_package_count or 0) | float %}\n{% if deposit_count > 0 %}\n    <div class=\"subtext\">Tara +{{ \"%.2f\" % (0.1 * deposit_count) }}</div>\n{% elif item.stock_uom and \"kg\" in (item.stock_uom | lower) %}\n    <div class=\"subtext\">/ 1 {{ item.stock_uom }}</div>\n{% endif %}\n</div>",
+  "weighted": 0,
+  "width": 100.0,
+  "zpl_template": null
+ }
+]

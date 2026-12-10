@@ -7,6 +7,8 @@ import frappe
 
 @frappe.whitelist()
 def get_realtime_config() -> dict[str, Any]:
+	frappe.only_for("Label Maker User", message=True)
+
 	return {
 		"site": frappe.local.site,
 		"disable_async": bool(frappe.local.conf.get("disable_async", False)),

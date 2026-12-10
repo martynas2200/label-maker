@@ -1,5 +1,7 @@
 import frappe
 
+from label_maker.utils.settings import LabelMakerSettings
+
 
 def mark_doctype_for_sync(doc, method):
 	"""
@@ -22,7 +24,8 @@ def mark_doctype_for_sync(doc, method):
 		)
 		or {}
 	)
-	stock_qty = frappe.db.get_value("Bin", {"item_code": item_code}, "actual_qty") or 0
+	bin_filters = LabelMakerSettings.bin_filters(item_code)
+	stock_qty = frappe.db.get_value("Bin", bin_filters, "actual_qty") or 0
 
 	frappe.publish_realtime(
 		"label_maker:item_price_changed",
@@ -33,6 +36,7 @@ def mark_doctype_for_sync(doc, method):
 			"item_code": item_code,
 			"item_name": item.get("item_name"),
 			"standard_rate": float(doc.get("price_list_rate") or 0),
+			"uom": doc.get("uom") or item.get("stock_uom"),
 			"stock_uom": item.get("stock_uom"),
 			"stock_qty": stock_qty,
 			"disabled": bool(item.get("disabled")),

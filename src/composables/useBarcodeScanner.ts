@@ -10,7 +10,7 @@ import { expectItemAudio } from "../api/frappeRealtime";
 export interface UseBarcodeScannerOptions {
   // When true, subscribes to websocket barcode events.
   active?: Ref<boolean> | ComputedRef<boolean>;
-  onItem: (result: Record<string, unknown>) => void | Promise<void>;
+  onItem: (result: Record<string, unknown>, barcode: string) => void | Promise<void>;
   onInventoryCommand?: (barcode: string) => void | Promise<void> | null;
   getSpeechRequest?: () => { language: string; speechType: SpeechType } | null;
   focusAfterScan?: () => void | Promise<void>;
@@ -63,7 +63,7 @@ export function useBarcodeScanner(options: UseBarcodeScannerOptions) {
         });
         return;
       }
-      await onItem(scanResult);
+      await onItem(scanResult, barcodeValue);
     } catch (e) {
       toast({
         title: t("error"),

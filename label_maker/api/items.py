@@ -1,6 +1,4 @@
-"""
-Item API endpoints
-"""
+"""Item API endpoints"""
 
 import re
 from datetime import datetime
@@ -8,15 +6,18 @@ from decimal import Decimal
 from typing import Any, TypedDict
 
 import frappe
-from frappe import _
+from frappe.query_builder.functions import IfNull
+from frappe.utils import cstr
 from frappe.utils.caching import redis_cache
 from num2words import num2words
+
+from label_maker.utils.settings import LabelMakerSettings
 
 from .speech import _synthesize_google_audio
 
 
 class ItemDTO(TypedDict, total=False):
-	barcodes: list[str]
+	barcodes: list[dict[str, str | None]]
 	comments: list[dict[str, Any]]
 	deposit_package_count: float
 	description: str | None
@@ -25,6 +26,7 @@ class ItemDTO(TypedDict, total=False):
 	is_stock_item: bool
 	item_code: str
 	item_group: str
+	item_group_path: list[str]
 	item_name: str
 	last_purchase_rate: float | None
 	modified: str
@@ -35,6 +37,7 @@ class ItemDTO(TypedDict, total=False):
 	stock_uom: str
 	suppliers: list[str]
 	total_price: float
+	uom: str
 	weight: float
 	audio_request_id: str
 
@@ -60,6 +63,7 @@ def get_item(
 	Raises:
 		frappe.PermissionError: If user is not logged in
 	"""
+	frappe.only_for("Label Maker User", message=True)
 
 	decoded_barcode = _decode_barcode(code_or_barcode)
 	barcode_result = _find_item_code_and_uom_by_barcode(
@@ -193,6 +197,8 @@ def get_items_by_codes(item_codes: list[str]) -> list[dict[str, Any]]:
 	Raises:
 		frappe.PermissionError: If user is not logged in
 	"""
+	frappe.only_for("Label Maker User", message=True)
+
 	if not item_codes:
 		return []
 
@@ -227,17 +233,14 @@ def get_recently_modified_items(force_refresh: bool = False, limit: int = 50) ->
 		list of recently modified items with details
 
 	Raises:
-		frappe.PermissionError: If user is not logged in
+		frappe.PermissionError: If the user lacks the Label Maker User role
 	"""
-	if "Label Maker User" not in frappe.get_roles():
-		frappe.throw("You must have a role of Label Maker User to access item data", frappe.PermissionError)
+	frappe.only_for("Label Maker User", message=True)
 
 	# Check session cache
 	cache_key = "recent_items_cache"
-	if not force_refresh:
-		cached = frappe.cache.hget("label_maker", cache_key)
-		if cached:
-			return cached
+	if not force_refresh and (cached := frappe.cache.hget("label_maker", cache_key)):
+		return cached
 
 	try:
 		# Get today's date at 00:00:00
@@ -247,16 +250,22 @@ def get_recently_modified_items(force_refresh: bool = False, limit: int = 50) ->
 		item_prices = frappe.get_list(
 			"Item Price",
 			filters=[["modified", ">=", today_start], ["selling", "=", 1]],
-			fields=["item_code", "modified"],
+			fields=["item_code", "uom", "modified"],
 			order_by="modified desc",
 			limit_page_length=limit,
 			ignore_permissions=True,
 		)
 
-		# Fetch full details for each unique item
 		items_with_details = []
-		for item in item_prices:
-			details = _fetch_item_details(item.get("item_code"))
+		seen: set[tuple[str, str]] = set()
+		for price_row in item_prices:
+			item_code = cstr(price_row.get("item_code")).strip()
+			uom = cstr(price_row.get("uom")).strip()
+			if not item_code or (item_code, uom) in seen:
+				continue
+			seen.add((item_code, uom))
+
+			details = _fetch_item_details(item_code, uom or None)
 			if details:
 				items_with_details.append(details)
 
@@ -278,7 +287,8 @@ def get_item_selling_price(
 
 	Args:
 		item_code: Item code to get price for
-		price_list: Optional specific price list to use. If not provided, fetches any selling price.
+		price_list: Optional specific price list to use. Defaults to the configured
+		            Selling Price List, falling back to any selling price.
 		uom: Unit of measure for the item.
 
 	Returns:
@@ -287,40 +297,46 @@ def get_item_selling_price(
 	Raises:
 		frappe.PermissionError: If user is not logged in
 	"""
+	frappe.only_for("Label Maker User", message=True)
+
 	if not item_code:
 		return None
 
+	if not price_list:
+		price_list = LabelMakerSettings.selling_price_list()
+
 	try:
+		ip = frappe.qb.DocType("Item Price")
 		today = frappe.utils.today()
 
-		conditions = ["item_code = %(item_code)s", "selling = 1"]
-		params: dict[str, Any] = {"item_code": item_code, "today": today}
-
-		if price_list:
-			conditions.append("price_list = %(price_list)s")
-			params["price_list"] = price_list
-
-		if uom:
-			conditions.append("uom = %(uom)s")
-			params["uom"] = uom
-
-		item_price = frappe.db.sql(
-			f"""
-			SELECT price_list_rate
-			FROM `tabItem Price`
-			WHERE {" AND ".join(conditions)}
-				AND (valid_from IS NULL OR valid_from <= %(today)s)
-				AND (valid_upto IS NULL OR valid_upto >= %(today)s)
-			ORDER BY valid_from DESC
-			LIMIT 1
-			""",
-			params,
-			as_dict=False,
+		query = (
+			frappe.qb.from_(ip)
+			.select(ip.price_list_rate)
+			.where(
+				(ip.item_code == item_code)
+				& (ip.selling == 1)
+				& (IfNull(ip.valid_from, "2000-01-01") <= today)
+				& (IfNull(ip.valid_upto, "2500-12-31") >= today)
+			)
 		)
 
-		if item_price:
-			return item_price[0][0]
-		return None
+		if price_list:
+			query = query.where(ip.price_list == price_list)
+
+		if uom:
+			query = query.where(IfNull(ip.uom, "").isin(["", uom])).orderby(
+				IfNull(ip.uom, ""), order=frappe.qb.desc
+			)
+
+		rows = (
+			query.orderby(ip.valid_from.isnull(), order=frappe.qb.asc)
+			.orderby(ip.valid_from, order=frappe.qb.desc)
+			.orderby(ip.name, order=frappe.qb.desc)
+			.limit(1)
+			.run(as_dict=True)
+		)
+
+		return rows[0]["price_list_rate"] if rows else None
 	except Exception as e:
 		frappe.log_error(f"Failed to fetch selling price for item {item_code}: {e!s}")
 		return None
@@ -343,6 +359,8 @@ def get_item_price_lists(item_code: str) -> dict[str, Any]:
 	Raises:
 		frappe.PermissionError: If user is not logged in
 	"""
+	frappe.only_for("Label Maker User", message=True)
+
 	if not item_code:
 		return {
 			"prices": [],
@@ -381,9 +399,23 @@ def get_item_price_lists(item_code: str) -> dict[str, Any]:
 			as_dict=True,
 		)
 
-		current_selling = next(
-			(p for p in all_prices if p.get("is_valid") == 1 and p.get("selling") == 1), None
-		)
+		preferred_price_list = LabelMakerSettings.selling_price_list()
+		current_selling = None
+		if preferred_price_list:
+			current_selling = next(
+				(
+					p
+					for p in all_prices
+					if p.get("is_valid") == 1
+					and p.get("selling") == 1
+					and p.get("price_list") == preferred_price_list
+				),
+				None,
+			)
+		if current_selling is None:
+			current_selling = next(
+				(p for p in all_prices if p.get("is_valid") == 1 and p.get("selling") == 1), None
+			)
 
 		if not frappe.has_permission("Item Price", "read"):
 			all_prices = [p for p in all_prices if p.get("selling") == 1]
@@ -452,6 +484,32 @@ def _find_item_code_and_uom_by_barcode(barcode: str) -> tuple[str, str] | None:
 		return None
 
 
+def _get_item_group_path(item_group: str | None) -> list[str]:
+	"""
+	Returns the Item Group ancestors from root to leaf, uses the nested set.
+	"""
+	if not item_group:
+		return []
+
+	try:
+		bounds = frappe.db.get_value("Item Group", item_group, ["lft", "rgt"], as_dict=True)
+		if not bounds:
+			return [item_group]
+
+		ancestors = frappe.get_all(
+			"Item Group",
+			filters={"lft": ("<=", bounds.lft), "rgt": (">=", bounds.rgt)},
+			fields=["name", "item_group_name", "parent_item_group"],
+			order_by="lft asc",
+		)
+		path = [row.item_group_name or row.name for row in ancestors]
+		if len(path) > 1 and not ancestors[0].parent_item_group:
+			path = path[1:]
+		return path or [item_group]
+	except Exception:
+		return [item_group]
+
+
 def _fetch_item_details(item_code: str, uom: str | None = None) -> ItemDTO | None:
 	"""
 	Fetches complete item details including barcodes, pricing, and stock in one request.
@@ -473,11 +531,12 @@ def _fetch_item_details(item_code: str, uom: str | None = None) -> ItemDTO | Non
 
 		item = frappe.get_doc("Item", item_code)
 
-		# Get stock level
 		stock_qty = None
 		if item.is_stock_item:
 			try:
-				bin_entry = frappe.get_value("Bin", filters={"item_code": item_code}, fieldname="actual_qty")
+				bin_entry = frappe.get_value(
+					"Bin", filters=LabelMakerSettings.bin_filters(item_code), fieldname="actual_qty"
+				)
 				stock_qty = bin_entry if bin_entry is not None else 0
 			except Exception:
 				stock_qty = None
@@ -507,7 +566,11 @@ def _fetch_item_details(item_code: str, uom: str | None = None) -> ItemDTO | Non
 				frappe.log_error(f"Error fetching comments for item {item_code}: {e!s}")
 
 		return {
-			"barcodes": [bc.barcode for bc in item.barcodes] if hasattr(item, "barcodes") else [],
+			"barcodes": (
+				[{"barcode": bc.barcode, "uom": bc.uom} for bc in item.barcodes]
+				if hasattr(item, "barcodes")
+				else []
+			),
 			"comments": comments,
 			"deposit_package_count": item.deposit_package_count
 			if hasattr(item, "deposit_package_count")
@@ -518,6 +581,7 @@ def _fetch_item_details(item_code: str, uom: str | None = None) -> ItemDTO | Non
 			"is_stock_item": item.is_stock_item,
 			"item_code": item.name,
 			"item_group": item.item_group,
+			"item_group_path": _get_item_group_path(item.item_group),
 			"item_name": item.item_name,
 			"last_purchase_rate": item.last_purchase_rate
 			if frappe.has_permission("Item Price", "read")
@@ -528,6 +592,7 @@ def _fetch_item_details(item_code: str, uom: str | None = None) -> ItemDTO | Non
 			"standard_rate": standard_rate,
 			"stock_qty": stock_qty,
 			"stock_uom": item.stock_uom,
+			"uom": uom or item.stock_uom,
 			"suppliers": [s.supplier for s in item.supplier_items] if hasattr(item, "supplier_items") else [],
 		}
 	except frappe.DoesNotExistError:

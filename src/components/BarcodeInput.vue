@@ -2,7 +2,7 @@
 	<div class="mb-6">
 		<div class="bg-white rounded-lg shadow border border-gray-200 p-4">
 			<div class="flex items-center gap-3">
-				<div class="flex-1">
+				<div class="flex-1 min-w-0">
 					<label class="block text-sm font-medium text-gray-700 mb-2">{{
 						$t("barcode")
 					}}</label>
@@ -15,7 +15,7 @@
 							@keyup.enter="$emit('scan', modelValue)"
 							type="text"
 							autocomplete="off"
-							class="flex-1 px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+							class="flex-1 min-w-0 px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
 						/>
 						<Button
 							@click="$emit('scan', modelValue)"

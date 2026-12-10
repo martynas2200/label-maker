@@ -4,7 +4,8 @@ export interface Item {
   item_name: string;
   item_group: string;
   stock_uom: string;
-  deposit_package_count: number; //TODO: Export this custom field in the app
+  uom?: string;
+  deposit_package_count: number;
   image: string;
   disabled: boolean;
   allow_alternative_item: boolean;
@@ -93,19 +94,39 @@ export interface Item {
     uom: string;
     conversion_factor: number;
   }>;
+  item_group_path?: string[];
   barcodes: Array<{
     barcode: string;
     uom: string;
   }>;
-
-  // Helper method to get the first barcode
-  getBarcode(): string | null;
 }
 
-export interface PackagedItem extends Item {
-  expiry_date: string;
-  add_package_fee?: boolean;
-  add_manufacturer?: boolean;
-  total_price?: number;
-  weight?: number | string;
+export interface LabelType {
+  name: string;
+  description?: string | null;
+  print_format: "html" | "zpl";
+  weighted: 0 | 1;
+  columns: number;
+  width: number;
+  height: number;
+  margin_top: number;
+  margin_left: number;
+  template?: string | null;
+  css?: string | null;
+  zpl_template?: string | null;
+  printer_name?: string | null;
+  printer_uid?: string | null;
 }
+
+export interface HtmlRenderResult {
+  format: "html";
+  html: string;
+  css: string;
+}
+
+export interface ZplRenderResult {
+  format: "zpl";
+  zpl: string;
+}
+
+export type LabelRenderResult = HtmlRenderResult | ZplRenderResult;

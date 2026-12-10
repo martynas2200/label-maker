@@ -1,22 +1,25 @@
 <template>
-	<div class="sticky top-0 bg-white border-b border-gray-200 shadow-sm z-10">
-		<div class="max-w-7xl py-4 px-6 mx-auto">
-			<div class="flex items-center justify-between">
-				<div class="flex items-center gap-5">
+	<div class="app-header sticky top-0 bg-white border-b border-gray-200 shadow-sm z-10">
+		<div class="max-w-7xl py-3 px-4 mx-auto sm:py-4 sm:px-6">
+			<div
+				class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
+			>
+				<div class="flex min-w-0 items-center gap-3 sm:gap-5">
 					<img
 						v-if="brandLogo"
 						:src="brandLogo"
 						alt=""
 						aria-hidden="true"
-						class="h-8 w-auto max-w-32 object-contain"
+						class="h-7 w-auto max-w-24 object-contain sm:h-8 sm:max-w-32"
 					/>
-					<div>
+					<div class="min-w-0">
 						<h1
 							:class="
 								brandLogo
-									? 'text-xl font-semibold text-gray-700'
-									: 'text-2xl font-bold text-gray-900'
+									? 'text-base font-semibold text-gray-700 sm:text-xl'
+									: 'text-lg font-bold text-gray-900 sm:text-2xl'
 							"
+							class="truncate"
 						>
 							{{ stockTakingMode ? $t("stock_taking") : $t("labels") }}
 						</h1>
@@ -40,16 +43,33 @@
 						</div>
 					</div>
 				</div>
-				<div class="flex items-center gap-4">
+				<div class="flex min-w-0 items-center gap-2 sm:gap-4">
 					<Button
 						v-if="showReconnectButton"
 						size="sm"
 						@click="$emit('reconnect')"
 						variant="solid"
 						icon-left="lucide-plug"
+						:title="$t('reconnect')"
 					>
-						{{ $t("reconnect") }}
+						<span class="hidden sm:inline">{{ $t("reconnect") }}</span>
 					</Button>
+					<Select
+						v-if="!stockTakingMode && labelTypeOptions.length > 1"
+						:model-value="labelType"
+						:options="labelTypeOptions"
+						:placeholder="$t('label_type')"
+						size="sm"
+						variant="outline"
+						class="min-w-0 grow sm:min-w-40 sm:grow-0"
+						@update:model-value="(value) => $emit('update:labelType', value)"
+					/>
+					<LabelOptionsPopover
+						v-if="!stockTakingMode"
+						:model-value="labelOptionValues"
+						:options="labelOptions"
+						@update:model-value="(value) => $emit('update:labelOptionValues', value)"
+					/>
 					<Dropdown
 						:options="[
 							{
@@ -140,8 +160,9 @@
 						icon-left="lucide-trash-2"
 						variant="subtle"
 						theme="red"
+						:title="$t('clear')"
 					>
-						{{ $t("clear") }}
+						<span class="hidden sm:inline">{{ $t("clear") }}</span>
 					</Button>
 					<Button
 						v-if="!stockTakingMode"
@@ -152,9 +173,33 @@
 						variant="solid"
 						theme="blue"
 					>
-						{{ $t("print") }} ({{ currentListLength }})
+						<span class="hidden sm:inline">{{ $t("print") }} </span>({{
+							currentListLength
+						}})
 					</Button>
 				</div>
+			</div>
+		</div>
+		<div
+			v-if="announcementWidget && (!dismissibleAnnouncementWidget || !announcementDismissed)"
+			class="border-b max-w-7xl py-1 px-4 mx-auto sm:px-6"
+			:style="announcementStyle"
+		>
+			<div class="max-w-7xl mx-auto flex items-center gap-3">
+				<div
+					class="prose prose-sm max-w-none max-h-[10em] flex-1 overflow-y-auto"
+					v-html="announcementWidget"
+				></div>
+				<Button
+					v-if="dismissibleAnnouncementWidget"
+					class="shrink-0"
+					variant="subtle"
+					theme="gray"
+					aria-label="Dismiss announcement"
+					@click="dismissAnnouncement"
+				>
+					<FeatherIcon name="x" class="w-4 h-4" />
+				</Button>
 			</div>
 		</div>
 	</div>
@@ -162,13 +207,35 @@
 
 <script>
 import { h } from "vue";
-import { Button, Dropdown, FeatherIcon } from "frappe-ui";
+import { Button, Dropdown, FeatherIcon, Select } from "frappe-ui";
 import { apps } from "../resources/all";
 import { getApi } from "../api/api";
+import LabelOptionsPopover from "./LabelOptionsPopover.vue";
+
+const DISMISSED_ANNOUNCEMENT_KEY = "dismissed_announcement_widget";
+const DISMISSED_ANNOUNCEMENT_AT_KEY = "dismissed_announcement_widget_at";
+const DISMISSAL_TTL = 24 * 60 * 60 * 1000;
+
+function isAnnouncementDismissed() {
+	if (localStorage.getItem(DISMISSED_ANNOUNCEMENT_KEY) !== true) return false;
+
+	const dismissedAt = Number(localStorage.getItem(DISMISSED_ANNOUNCEMENT_AT_KEY));
+	if (!dismissedAt || Date.now() - dismissedAt >= DISMISSAL_TTL) {
+		localStorage.removeItem(DISMISSED_ANNOUNCEMENT_KEY);
+		localStorage.removeItem(DISMISSED_ANNOUNCEMENT_AT_KEY);
+		return false;
+	}
+
+	return true;
+}
+function hasAnnouncementContent(html) {
+	if (!html) return false;
+	return html.replace(/<[^>]*>/g, "").trim() !== "" || html.includes("<img");
+}
 
 export default {
 	name: "AppHeader",
-	components: { Button, Dropdown, FeatherIcon },
+	components: { Button, Dropdown, FeatherIcon, Select, LabelOptionsPopover },
 	props: {
 		wsConnected: Boolean,
 		showReconnectButton: Boolean,
@@ -178,6 +245,10 @@ export default {
 		speakQuantity: Boolean,
 		cardsView: Boolean,
 		stockTakingMode: Boolean,
+		labelType: String,
+		labelTypes: { type: Array, default: () => [] },
+		labelOptions: { type: Array, default: () => [] },
+		labelOptionValues: { type: Object, default: () => ({}) },
 		currentListLength: Number,
 		printing: Boolean,
 	},
@@ -188,6 +259,8 @@ export default {
 		"update:speakQuantity",
 		"update:cardsView",
 		"update:stockTakingMode",
+		"update:labelType",
+		"update:labelOptionValues",
 		"print",
 		"clear",
 		"reconnect",
@@ -195,7 +268,25 @@ export default {
 	data() {
 		return {
 			showConnectedText: true,
+			announcementDismissed: isAnnouncementDismissed(),
 		};
+	},
+	computed: {
+		labelTypeOptions() {
+			return (this.labelTypes || []).map((lt) => ({
+				label: lt.label_name || lt.name,
+				value: lt.name,
+			}));
+		},
+		announcementStyle() {
+			const color = this.announcementWidgetColor || "#2490ef";
+			return {
+				"--announcement-color": color,
+				borderColor: color,
+				backgroundColor: `color-mix(in srgb, ${color} 10%, white)`,
+				color,
+			};
+		},
 	},
 	mounted() {
 		setTimeout(() => {
@@ -208,10 +299,22 @@ export default {
 			apps,
 			h,
 			brandLogo: window.brand_logo || null,
+			announcementWidget: hasAnnouncementContent(window.announcement_widget)
+				? window.announcement_widget
+				: null,
+			announcementWidgetColor: window.announcement_widget_color || null,
+			dismissibleAnnouncementWidget: window.dismissible_announcement_widget === true,
 		};
 	},
 	methods: {
+		dismissAnnouncement() {
+			localStorage.setItem(DISMISSED_ANNOUNCEMENT_KEY, true);
+			localStorage.setItem(DISMISSED_ANNOUNCEMENT_AT_KEY, String(Date.now()));
+			this.announcementDismissed = true;
+		},
 		logOut() {
+			localStorage.removeItem(DISMISSED_ANNOUNCEMENT_KEY);
+			localStorage.removeItem(DISMISSED_ANNOUNCEMENT_AT_KEY);
 			getApi()
 				.call("logout")
 				.then(() => {

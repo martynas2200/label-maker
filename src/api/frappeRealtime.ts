@@ -19,6 +19,7 @@ export type ItemPriceChangedMessage = {
   item_code?: string
   item_name?: string
   standard_rate?: number
+  uom?: string
   stock_uom?: string
   stock_qty?: number
   disabled?: boolean

@@ -201,7 +201,7 @@ export default {
 				console.error("Failed to add reorder level:", error);
 				const errorMsg = error?.message || error?.responseText || String(error);
 				toast({
-					title: "Error",
+					title: t("error"),
 					text: errorMsg,
 					variant: "error",
 				});
@@ -238,7 +238,7 @@ export default {
 				const errorMsg = error?.message || error?.responseText || String(error);
 				toast({
 					title: t("error"),
-					text: t(errorMsg),
+					text: errorMsg,
 					variant: "error",
 				});
 			}

@@ -1,7 +1,25 @@
 <template>
 	<Dialog v-model="open" :options="{ size: 'lg' }">
 		<template #body-title>
-			<h3 class="text-lg font-semibold text-gray-900">{{ $t("item_details") }}</h3>
+			<div
+				v-if="itemGroupPath.length"
+				class="flex flex-wrap items-center gap-x-1.5 gap-y-1"
+				:title="itemGroupPath.join(' › ')"
+				:aria-label="$t('item_details')"
+			>
+				<template v-for="(group, idx) in itemGroupPath" :key="idx">
+					<span
+						v-if="idx > 0"
+						class="text-lg font-semibold text-gray-900"
+						aria-hidden="true"
+						>›</span
+					>
+					<span class="text-lg font-semibold text-gray-900">{{ group }}</span>
+				</template>
+			</div>
+			<h3 v-else class="text-lg font-semibold text-gray-900">
+				{{ $t("item_details") }}
+			</h3>
 		</template>
 		<template #body-content>
 			<div class="space-y-6">
@@ -15,21 +33,6 @@
 					>
 						{{ item?.item_name }}
 					</h4>
-					<p class="text-sm text-gray-500">
-						{{ $t("code") }}:
-						<code class="bg-green-100 px-2 py-1 rounded">{{ item?.item_code }}</code>
-						<!-- if package_deposit -->
-						<code
-							v-if="item?.deposit_package_count"
-							class="bg-yellow-100 px-2 py-1 rounded ml-2"
-						>
-							<span
-								class="lucide-plus relative -top-px inline-block size-3.5 align-middle"
-								aria-hidden="true"
-							/>
-							{{ item.deposit_package_count }} {{ $t("deposit_packages") }}
-						</code>
-					</p>
 				</div>
 
 				<!-- Basic Information Grid -->
@@ -48,9 +51,15 @@
 							<span
 								v-for="(bc, idx) in item.barcodes"
 								:key="idx"
-								class="inline-flex items-center px-3 py-1.5 rounded-md bg-gray-100 text-gray-900 text-sm font-mono border border-gray-200"
+								class="inline-flex items-center gap-2 px-3 py-1.5 rounded-md bg-gray-100 text-gray-900 text-sm font-mono border border-gray-200"
 							>
 								{{ bc.barcode || bc }}
+								<span
+									v-if="showBarcodeUom && barcodeUom(bc)"
+									class="px-1.5 py-0.5 rounded bg-white text-xs font-sans text-gray-600 border border-gray-300"
+								>
+									{{ barcodeUom(bc) }}
+								</span>
 							</span>
 						</div>
 					</div>
@@ -112,7 +121,7 @@
 									theme="green"
 									:loading="savingSafetyStock"
 									icon="lucide-save"
-									label="Save"
+									:label="$t('save')"
 								/>
 								<Button
 									@click="editingSafetyStock = false"
@@ -120,16 +129,31 @@
 									size="sm"
 									theme="gray"
 									icon="lucide-x"
-									label="Cancel"
+									:label="$t('cancel')"
 								/>
 							</div>
 						</div>
 					</div>
 					<div>
 						<label class="block text-sm font-medium text-gray-600 mb-1">{{
-							$t("item_group")
+							$t("code")
 						}}</label>
-						<p class="text-gray-900">{{ item?.item_group }}</p>
+						<div class="flex flex-wrap items-center gap-1">
+							<code class="bg-green-100 px-2 py-1 rounded text-gray-900 text-sm">{{
+								item?.item_code
+							}}</code>
+							<code
+								v-if="item?.deposit_package_count"
+								class="bg-yellow-100 px-2 py-1 rounded text-gray-900 text-xs"
+							>
+								<span
+									class="lucide-plus relative -top-px inline-block size-3.5 align-middle"
+									aria-hidden="true"
+								/>
+								{{ item.deposit_package_count }}
+								{{ $t("deposit_packages") }}
+							</code>
+						</div>
 					</div>
 					<div>
 						<label class="block text-sm font-medium text-gray-600 mb-1">{{
@@ -181,7 +205,7 @@
 											? `€${priceLists.current_selling_price.price_list_rate.toFixed(
 													2
 											  )}`
-											: "N/A"
+											: $t("not_available")
 									}}
 								</p>
 								<p
@@ -199,7 +223,7 @@
 									{{
 										item.last_purchase_rate
 											? `€${item.last_purchase_rate.toFixed(2)}`
-											: "N/A"
+											: $t("not_available")
 									}}
 								</p>
 							</div>
@@ -352,6 +376,7 @@ import { Dialog, Button } from "frappe-ui";
 import { computed, ref, watch } from "vue";
 import { call } from "frappe-ui";
 import { toast } from "../helpers/toast";
+import { useI18n } from "vue-i18n";
 import ItemReorderSection from "./ItemReorderSection.vue";
 
 export default {
@@ -363,6 +388,7 @@ export default {
 	},
 	emits: ["update:modelValue"],
 	setup(props, { emit }) {
+		const { t } = useI18n();
 		const open = computed({
 			get: () => props.modelValue,
 			set: (v) => emit("update:modelValue", v),
@@ -374,6 +400,23 @@ export default {
 		const safetyStockValue = ref(null);
 		const savingSafetyStock = ref(false);
 
+		function barcodeUom(bc) {
+			return ((bc && bc.uom) || "").trim();
+		}
+
+		// Show the UOM on each barcode only when they are not all the same
+		const showBarcodeUom = computed(() => {
+			const uoms = new Set((props.item?.barcodes || []).map(barcodeUom));
+			if (uoms.size > 1) return true;
+			return uoms.size === 1 && ![...uoms][0];
+		});
+
+		const itemGroupPath = computed(() => {
+			const path = props.item?.item_group_path;
+			if (Array.isArray(path) && path.length) return path.filter(Boolean);
+			return props.item?.item_group ? [props.item.item_group] : [];
+		});
+
 		function close() {
 			open.value = false;
 			priceLists.value = null;
@@ -382,8 +425,8 @@ export default {
 		async function loadPriceLists() {
 			if (!props.item?.item_code) {
 				toast({
-					title: "Error",
-					text: "Item code not found",
+					title: t("error"),
+					text: t("item_code_not_found"),
 					variant: "error",
 				});
 				return;
@@ -398,8 +441,8 @@ export default {
 			} catch (error) {
 				console.error("Failed to load price lists:", error);
 				toast({
-					title: "Error",
-					text: "Failed to load price lists",
+					title: t("error"),
+					text: t("failed_to_load_price_lists"),
 					variant: "error",
 				});
 			} finally {
@@ -419,7 +462,7 @@ export default {
 		);
 
 		function formatDate(dateString) {
-			if (!dateString) return "N/A";
+			if (!dateString) return t("not_available");
 			try {
 				return new Date(dateString).toLocaleDateString(window.navigator.language, {
 					year: "numeric",
@@ -436,8 +479,8 @@ export default {
 		function openInErpNext() {
 			if (!props.item?.item_code) {
 				toast({
-					title: "Error",
-					text: "Item code not found",
+					title: t("error"),
+					text: t("item_code_not_found"),
 					variant: "error",
 				});
 				return;
@@ -450,8 +493,8 @@ export default {
 		async function saveSafetyStock() {
 			if (!props.item?.item_code) {
 				toast({
-					title: "Error",
-					text: "Item code not found",
+					title: t("error"),
+					text: t("item_code_not_found"),
 					variant: "error",
 				});
 				return;
@@ -459,8 +502,8 @@ export default {
 
 			if (safetyStockValue.value === null || safetyStockValue.value === undefined) {
 				toast({
-					title: "Error",
-					text: "Please enter a valid value",
+					title: t("error"),
+					text: t("please_enter_a_valid_value"),
 					variant: "error",
 				});
 				return;
@@ -481,15 +524,15 @@ export default {
 				safetyStockValue.value = null;
 
 				toast({
-					title: "Success",
-					text: "Safety Stock updated successfully",
+					title: t("success"),
+					text: t("safety_stock_updated_successfully"),
 					variant: "success",
 				});
 			} catch (error) {
 				console.error("Failed to update safety stock:", error);
 				toast({
-					title: "Error",
-					text: "Failed to update Safety Stock",
+					title: t("error"),
+					text: t("failed_to_update_safety_stock"),
 					variant: "error",
 				});
 			} finally {
@@ -509,6 +552,9 @@ export default {
 			safetyStockValue,
 			savingSafetyStock,
 			saveSafetyStock,
+			barcodeUom,
+			showBarcodeUom,
+			itemGroupPath,
 		};
 	},
 };

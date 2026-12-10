@@ -21,13 +21,23 @@
    "fieldname": "item_name",
    "label": "Item Name",
    "fieldtype": "Data",
+   "fetch_from": "item_code.item_name",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "item_group",
+   "label": "Item Group",
+   "fieldtype": "Data",
+   "fetch_from": "item_code.item_group",
    "read_only": 1,
    "in_list_view": 1
   },
   {
    "fieldname": "barcode",
    "label": "Barcode",
-   "fieldtype": "Data"
+   "fieldtype": "Data",
+   "read_only": 1
   },
   {
    "fieldname": "column_break_1",
@@ -37,7 +47,8 @@
    "fieldname": "system_qty",
    "label": "System Qty",
    "fieldtype": "Float",
-   "description": "Stock quantity at the time of check"
+   "description": "Stock quantity at the time of check",
+   "read_only": 1
   },
   {
    "fieldname": "actual_qty",
@@ -75,28 +86,17 @@
  "permissions": [
   {
    "role": "System Manager",
-   "read": 1,
-   "write": 1,
-   "create": 1,
-   "delete": 1
+   "read": 1
   },
   {
-   "amend": 1,
-   "cancel": 1,
-   "create": 1,
-   "delete": 1,
+   "role": "Stock Manager",
    "read": 1,
    "report": 1,
-   "role": "Stock Manager",
-   "share": 1,
-   "submit": 1,
-   "write": 1
+   "share": 1
   },
   {
    "role": "Label Maker User",
-   "read": 1,
-   "write": 1,
-   "create": 1
+   "read": 1
   }
  ],
  "sort_field": "checked_at",

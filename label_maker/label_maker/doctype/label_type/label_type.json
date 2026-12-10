@@ -25,7 +25,7 @@
       "options": "html\nzpl",
       "default": "html",
       "reqd": 1,
-      "description": "html: renders the HTML template in a browser print dialog. zpl: sends raw ZPL commands to a label printer."
+      "description": "html: renders the HTML template in a browser print dialog. zpl: sends raw ZPL commands to a label printer through Zebra Browser Print."
     },
     {
       "fieldname": "weighted",
@@ -83,7 +83,7 @@
       "label": "HTML Template",
       "fieldtype": "Section Break",
       "depends_on": "eval:doc.print_format === 'html'",
-      "description": "Jinja2 template rendered server-side. Available context variables: item (all item fields), barcode (primary barcode string), price (formatted string), price_per_unit (string or null), label_type (this document)."
+      "description": "<b>Jinja2 template rendered server-side.</b><br><b>Context:</b> <code>item</code> (all item fields), <code>barcode</code>, <code>price</code>, <code>selling_rate</code>, <code>price_per_unit</code>, <code>label_type</code>.<br><b>Helpers:</b> <code>code128_svg(barcode, height=64, module_width=2)</code> — Code 128 SVG; <code>datamatrix_svg(payload)</code> — Data Matrix SVG; <code>barcode_svg</code> — pre-rendered Code 128.<br><b>Options:</b> <code>option_1</code>, <code>option_2</code>, … (1/0 in settings row order) and <code>options['Add package fee']</code> from Label Maker Settings → Label Options.<br><b>Weighted labels:</b> <code>weight</code>, <code>total_price</code>, <code>stock_uom</code> — e.g. <code>{% set grams = ((weight|float) * 1000)|round(0)|int %}</code> and <code>{% set packed = '2200' ~ (barcode|string).rjust(13, '0') ~ ('%04d'|format(grams)) %}</code>.<br><b>Filters:</b> <code>|bold</code> / <code>|uppercase_bold</code>.<br><b>Note:</b> auto-escaping is off, so <code>|safe</code> is unnecessary."
     },
     {
       "fieldname": "template",
@@ -91,7 +91,7 @@
       "fieldtype": "Code",
       "options": "HTML",
       "depends_on": "eval:doc.print_format === 'html'",
-      "description": "Jinja2 HTML fragment placed inside <div class=\"label\">. Use {{ item.item_name }}, {{ barcode }}, {{ price }}, etc."
+      "description": "Jinja2 HTML fragment placed inside <div class=\"label\">. Use {{ item.item_name | bold }}, {{ barcode }}, {{ barcode_svg }}, {{ price }}, etc. For custom barcode sizing: {{ code128_svg(barcode, height=64, module_width=2) }}"
     },
     {
       "fieldname": "css",
@@ -115,6 +115,32 @@
       "options": "Jinja",
       "depends_on": "eval:doc.print_format === 'zpl'",
       "description": "Full ZPL command string with Jinja2 expressions. Example: ^XA^FO50,50^ADN,36,20^FD{{ item.item_name }}^FS^XZ"
+    },
+    {
+      "fieldname": "printer_section",
+      "label": "Printer (Zebra Browser Print)",
+      "fieldtype": "Section Break",
+      "depends_on": "eval:doc.print_format === 'zpl'",
+      "description": "ZPL labels are sent silently through <b>Zebra Browser Print</b>, a small local agent each workstation must run. Use the <b>Detect Printers</b> button in this form's menu to fill these fields from the printers visible on this computer."
+    },
+    {
+      "fieldname": "printer_name",
+      "label": "Printer Name",
+      "fieldtype": "Data",
+      "depends_on": "eval:doc.print_format === 'zpl'",
+      "description": "Browser Print device name (e.g. ZDesigner ZD220-203dpi ZPL)."
+    },
+    {
+      "fieldname": "col_break_printer",
+      "fieldtype": "Column Break",
+      "depends_on": "eval:doc.print_format === 'zpl'"
+    },
+    {
+      "fieldname": "printer_uid",
+      "label": "Printer UID",
+      "fieldtype": "Data",
+      "depends_on": "eval:doc.print_format === 'zpl'",
+      "description": "Exact Browser Print device UID. Used only when no device matches the name."
     }
   ],
   "permissions": [
