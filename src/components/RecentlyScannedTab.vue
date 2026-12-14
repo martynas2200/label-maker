@@ -20,7 +20,7 @@
 		</div>
 
 		<div v-if="items.length === 0" class="text-center py-12">
-			<span class="lucide-inbox size-4 mb-2" aria-hidden="true" />
+			<span class="lucide-inbox size-5 mb-2" aria-hidden="true" />
 			<p class="text-gray-500">{{ $t("no_recently_scanned_items") }}</p>
 		</div>
 

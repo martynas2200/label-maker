@@ -54,14 +54,11 @@
 					>
 						<span class="hidden sm:inline">{{ $t("reconnect") }}</span>
 					</Button>
-					<Select
+					<LabelTypeSelect
 						v-if="!stockTakingMode && labelTypeOptions.length > 1"
 						:model-value="labelType"
 						:options="labelTypeOptions"
 						:placeholder="$t('label_type')"
-						size="sm"
-						variant="outline"
-						class="min-w-0 grow sm:min-w-40 sm:grow-0"
 						@update:model-value="(value) => $emit('update:labelType', value)"
 					/>
 					<LabelOptionsPopover
@@ -207,10 +204,11 @@
 
 <script>
 import { h } from "vue";
-import { Button, Dropdown, FeatherIcon, Select } from "frappe-ui";
+import { Button, Dropdown, FeatherIcon } from "frappe-ui";
 import { apps } from "../resources/all";
 import { getApi } from "../api/api";
 import LabelOptionsPopover from "./LabelOptionsPopover.vue";
+import LabelTypeSelect from "./LabelTypeSelect.vue";
 
 const DISMISSED_ANNOUNCEMENT_KEY = "dismissed_announcement_widget";
 const DISMISSED_ANNOUNCEMENT_AT_KEY = "dismissed_announcement_widget_at";
@@ -235,7 +233,13 @@ function hasAnnouncementContent(html) {
 
 export default {
 	name: "AppHeader",
-	components: { Button, Dropdown, FeatherIcon, Select, LabelOptionsPopover },
+	components: {
+		Button,
+		Dropdown,
+		FeatherIcon,
+		LabelOptionsPopover,
+		LabelTypeSelect,
+	},
 	props: {
 		wsConnected: Boolean,
 		showReconnectButton: Boolean,
