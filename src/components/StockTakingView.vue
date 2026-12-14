@@ -165,7 +165,7 @@
 				</div>
 
 				<!-- Barcodes registered on this item -->
-				<div v-if="currentItem.barcodes?.length" class="mt-3">
+				<div v-if="currentItem.barcodes?.length > 1" class="mt-3">
 					<p class="text-xs text-gray-500 font-medium uppercase tracking-wider mb-1.5">
 						{{ $t("item_barcodes") }}
 					</p>

@@ -18,6 +18,9 @@ div.dropdown-content [data-slot="item-prefix"]:not(:has(> svg)) {
 
 .dropdown-content {
 	z-index: 40;
+	max-height: var(--reka-dropdown-menu-content-available-height, 70vh);
+	overflow-y: auto;
+	overscroll-behavior: contain;
 }
 
 .PopoverContent {
