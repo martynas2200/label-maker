@@ -1,7 +1,6 @@
 """Item API endpoints"""
 
 import re
-from datetime import datetime
 from decimal import Decimal
 from typing import Any, TypedDict
 
@@ -243,8 +242,8 @@ def get_recently_modified_items(force_refresh: bool = False, limit: int = 50) ->
 		return cached
 
 	try:
-		# Get today's date at 00:00:00
-		today_start = datetime.now().replace(hour=0, minute=0, second=0, microsecond=0)
+		# Get today's date at 00:00:00 in the site timezone
+		today_start = frappe.utils.now_datetime().replace(hour=0, minute=0, second=0, microsecond=0)
 
 		# Fetch items with recently modified prices
 		item_prices = frappe.get_list(

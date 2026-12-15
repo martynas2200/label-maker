@@ -1,8 +1,8 @@
-from datetime import datetime, timedelta
 from typing import Any
 
 import frappe
 from frappe import _
+from frappe.utils import add_to_date, now_datetime
 
 from label_maker.utils.settings import LabelMakerSettings
 
@@ -114,7 +114,7 @@ def get_data(filters: dict[str, Any] | None = None) -> list[list]:
 	stock_map: dict[str, float] = {b["item_code"]: b["stock_qty"] for b in bin_data}
 
 	# Get recent stock check logs
-	cutoff_date = datetime.now() - timedelta(days=days_back)
+	cutoff_date = add_to_date(now_datetime(), days=-days_back)
 
 	logs = frappe.db.sql(
 		"""
